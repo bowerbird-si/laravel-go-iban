@@ -10,9 +10,9 @@ Go 1.27+).
 ### Scope
 
 The module accounts for all **59 public abilities** of `globalcitizen/php-iban` `v5.03b` listed in
-Section 3. Each ability is either covered by tests that agree with the black-box PHP parity fixtures, or
-recorded as a deliberate difference. Section 7 gives the rationale of every difference: a public
-standard, or a package decision where its table says so.
+Section 3. The matrix tracks implementation as covered, diverged or planned. The v0.1.0 registry
+scope below identifies the country getters planned for this release. Section 7 explains deliberate
+differences from PHP.
 
 - IBAN validation (relaxed normalization and strict electronic format);
 - normalization and presentation formatting (electronic/machine, 4-character paper grouping, obfuscated);
@@ -89,13 +89,19 @@ letter in the Brazilian bank identifier, a digit in Brazilian BBAN position 24, 
 of the Qatari account slice. Release 103 allows each. PHP accepts a digit in the Salvadoran bank
 identifier, where Release 103 requires letters.
 
+The [offset audit](differences.json) records the 11 differences found by comparing the
+registered bank and branch positions and the derived account slices with PHP parts across all 89
+prefixes. The ports follow the registered positions in every row. France has a blank branch field
+in Release 103 and therefore exposes no branch and an account slice beginning at BBAN position 6.
+The French RIB check uses the five branch digits at positions 6–10 as defined in ECBS TR201.
+
 The Go generator emits sorted entries and derives `BBANLength`, `BBANFormatSWIFT` and
 `IBANFormatSWIFT` from the checked-in structural facts. The IBAN notation prepends the country
 prefix and `2!n` to the BBAN notation. Convert the published one-based ranges to the zero-based
 inclusive `OffsetRange` representation. Use Section 2.3 for supplemental metadata. When the TXT
 cross-check is available, compare the structural fields by prefix and stop on mismatches in lengths,
-element boundaries, or ranges. Examples and effective dates may be supplied by separately cited primary
-sources. Keep the date precision the source gives and validate electronic examples against the entry.
+element boundaries, or ranges. Future releases can source effective dates separately and preserve
+the source precision. The v0.1.0 fields below are sufficient to generate the registry.
 
 ### 2.3 Registry scope and metadata sources (locked)
 
@@ -135,6 +141,27 @@ repository from these authorities only:
 
 `registry-meta.json` carries, for each value, the authority it came from; the generator copies those
 citations into the header of the generated file.
+
+### v0.1.0 registry fields
+
+The first release needs the 89 prefixes, their English display names, their BBAN patterns and IBAN
+lengths, the bank and branch ranges, the derived account ranges, and the national checksum ranges
+documented in the parts and national-check sections. Use the Release 103 country pages for the display
+names and the checked-in table for the structural fields. Derive BBAN length, IBAN notation, both
+pattern getters and the SWIFT registration flag from this structural data. For SEPA use EPC409-09
+v8.0. For the EU validation flag and getter use the official EU member list. The source release in the
+generator header identifies the dataset.
+
+| Decision | Country getter abilities (prefix `iban.country.`) |
+| --- | --- |
+| Implement and test in v0.1.0 | `list`, `name`, `bban_format_swift`, `bban_format_regex`, `bban_length`, `iban_format_swift`, `iban_format_regex`, `iban_length`, `bank_id_offsets`, `branch_id_offsets`, `national_checksum_offsets`, `swift_official`, `is_sepa`, `is_eu_member` |
+| Defer beyond v0.1.0 | `domestic_example`, `bban_example`, `iban_example`, `registry_edition`, `iana`, `iso3166`, `parent_registrar`, `currency_iso4217`, `central_bank_url`, `central_bank_name`, `membership` |
+
+The deferred rows stay `planned` in `parity.toml`, with a reason recording the release scope. The
+in-scope rows also stay `planned` until the implementation has tests for them. The generator and
+public getters for v0.1.0 require no official example values from SWIFT or PHP. Tests use synthetic
+BBANs and IBANs, including the 89-prefix validation fixtures. Supplemental sources for the deferred
+abilities are retained for future releases.
 
 ---
 
@@ -447,6 +474,12 @@ Successful calls add `nil`; the table gives the other result. `SetNationalChecks
 digits into the BBAN and then recomputes the IBAN check digits, so its result passes `ParseStrict`. The
 zero `IBAN` answers `NationalChecksumUnsupported`.
 
+The registered formats with both an alphanumeric account field and a PHP national check are
+`FR`, `MC`, `IT`, `SM` and `MK`. PHP maps each French or Monegasque account letter to one digit
+under the RIB mapping (fixtures `natcheck-fr-rib-letter*`, `natcheck-mc-rib-letter*` and their
+digit counterparts). Italy and San Marino use the odd and even CIN weights. North Macedonia uses
+a numeric national check as described below.
+
 Sixteen registered countries have a rule: `BE`, `ES`, `FR`, `MC`, `DJ`, `IT`, `SM`, `PT`, `ME`, `MK`,
 `RS`, `SI`, `TL`, `NL`, `NO`, `SK`.
 
@@ -545,9 +578,14 @@ the non-canonical pairs `00`, `01` and `99` in the corresponding cases; it is no
 | `SI56191000000123438` | 60 | `38` |
 | `TL380080012345678910157` | 41 | `57` |
 
-- **`MK`:** the registered layout admits letters (`10!c`) while TR201 p. 99 describes a numeric account.
-  When the BBAN before the check digits contains a letter the rule cannot run: `Unsupported` /
-  `ErrNationalChecksumUnsupported`.
+- **`MK`:** TR201 pp. 99–101 describe the numeric domestic account and the alphanumeric IBAN
+  layout. With a letter in the North Macedonian account positions, PHP's national finder returns the
+  empty string and its national verifier returns `false`. Its setter removes the two national digits
+  and recalculates the international pair on the resulting short string. This happens even with the
+  national pair that letter expansion (`A=10` through `Z=35`) would have produced. Both ports treat
+  the national check as unsupported for that valid BBAN structure, and the setter reports unsupported.
+  Full IBAN verification still uses the registered alphanumeric format and international MOD-97.
+  The `natcheck-mk-letter-*` and `verify-mk-registered-letter-*` fixtures show these results. Go uses `ErrNationalChecksumUnsupported` for the finder and setter.
 - **Canonical digits (diverged).** Verification compares the two digits with the generated pair, so a
   non-canonical `00` or `01` fails. Where the canonical pair is `97` or `98` PHP generates `00` or `01`
   (for `PT50000000000000000009798` its rule yields `01`; for `PT50000000000000000006597`, `00`).
