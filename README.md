@@ -6,10 +6,10 @@
 
 Go port of [`globalcitizen/php-iban`](https://github.com/globalcitizen/php-iban): IBAN validation, formatting, parsing, national checksums and country registry for Go and Laravel for Go.
 
-It aims to produce the same output as the PHP package on Laravel for Go, and is tested against fixtures
-that PHP itself generates.
+The behaviour is specified in [`design/SPEC.md`](design/SPEC.md). The implementation will be tested
+against fixtures that the PHP package generates.
 
-**Status:** in development, not released yet.
+**Status:** specification stage. The implementation has not started; nothing can be installed yet.
 
 ## Quick start
 
