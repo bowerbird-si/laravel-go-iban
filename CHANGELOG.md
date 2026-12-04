@@ -8,4 +8,7 @@ versioning rules: while the version is `0.x`, a minor release may break, a patch
 
 ### Added
 
-- The package scaffold.
+- Relaxed and strict IBAN validation, immutable values, formatting, parts, international checksum repair
+  and supported national checksum rules.
+- Lookup and iteration for 89 SWIFT Release 103 prefixes, with CLDR English names and SEPA and EU flags.
+- Mistranscription suggestions and Laravel for Go validation and view helpers.

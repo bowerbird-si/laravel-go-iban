@@ -51,3 +51,34 @@ func TestVerificationOnlyNationalChecksums(t *testing.T) {
 		}
 	}
 }
+
+func TestNationalRulesThroughPublicAPI(t *testing.T) {
+	examples := []string{
+		"BE68539007547034", "ES9121000418450200051332", "FR1420041010050500013M02606",
+		"MC5811222000010123456789030", "DJ2100010000000154000100186", "IT60X0542811101000000123456",
+		"SM86U0322509800000000270100", "PT50000201231234567890154", "ME25505000012345678951",
+		"MK07250120000058984", "RS35260005601001611379", "SI56191000000123438",
+		"TL380080012345678910157", "NO9386011117947", "NL91ABNA0417164300",
+		"SK3112000000198742637541",
+	}
+	for _, example := range examples {
+		t.Run(example[:2], func(t *testing.T) {
+			raw := example[:2] + "00" + example[4:]
+			status, err := VerifyNationalChecksum(raw)
+			if err != nil || status != NationalChecksumValid {
+				t.Fatalf("national verification = %v, %v", status, err)
+			}
+			repaired, err := SetNationalChecksum(raw)
+			switch example[:2] {
+			case "NL", "SK":
+				if !errors.Is(err, ErrNationalChecksumUnsupported) {
+					t.Fatalf("verification-only example repair error = %v", err)
+				}
+			default:
+				if err != nil || !VerifyStrict(repaired) || repaired[4:] != example[4:] {
+					t.Fatalf("repair failed, returned invalid digits, or changed the BBAN: %v", err)
+				}
+			}
+		})
+	}
+}

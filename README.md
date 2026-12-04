@@ -1,7 +1,7 @@
 # laravel-go-iban
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-iban/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-iban/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: partial](https://img.shields.io/badge/parity-partial%20%C2%B7%20257%20fixtures-yellow?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-iban/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-iban/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: core](https://img.shields.io/badge/parity-core%20%C2%B7%20565%20fixtures-green?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Go port of [`globalcitizen/php-iban`](https://github.com/globalcitizen/php-iban): IBAN validation, formatting, parsing, national checksums and country registry for Go and Laravel for Go.
@@ -47,7 +47,7 @@ Follows [globalcitizen/php-iban](https://github.com/globalcitizen/php-iban) v5.0
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| partial | 59 | 2 | 8 | 49 | 257 | 2026-12-04 |
+| core | 59 | 15 | 33 | 11 | 565 | 2026-12-04 |
 
 Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
@@ -55,7 +55,8 @@ Every ability is listed in [`parity.toml`](parity.toml), with the tests that cov
 ## Differences from PHP
 
 - Validation uses SWIFT's registered prefixes and current layouts. Territorial aliases and unregistered
-  prefixes return an unknown-country result. SEPA and membership values follow EPC409-09 v8.0.
+  prefixes return an unknown-country result. SEPA follows EPC409-09 v8.0 and adds AL, MD, ME, MK and RS.
+  Country names follow CLDR 49.
 - Strict validation requires uppercase ASCII. International check digits must fall in the canonical
   `02`–`98` range. The MOD 97 helpers require decimal digits.
 - Paper formatting normalizes first. Obfuscation requires at least six electronic characters. Checksum
@@ -67,6 +68,9 @@ Every ability is listed in [`parity.toml`](parity.toml), with the tests that cov
   implementation and immutable IBAN and country values.
 - Bounded helpers reject raw strings over 1024 bytes. Suggestions use an independently authored
   confusion table and return `nil` for invalid lengths.
+
+Example getters, registry effective dates, ccTLD and ISO-code mappings, parent registrars, currencies,
+central-bank details and broader membership classifications are deferred beyond v0.1.0.
 
 The [specification](design/SPEC.md#7-deliberate-differences-from-php) records the full list and authorities.
 [Named fixture overrides](testdata/go-overrides.json) pin the expected Go results for affected cases.
@@ -92,7 +96,7 @@ See the [guide](docs/index.md).
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-23 tests · 257 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
+29 tests · 565 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing

@@ -198,5 +198,9 @@ func replaceNationalChecksum(machine string, country Country) (string, error) {
 		return "", err
 	}
 	offsets := country.NationalChecksumOffsets()
+	if !offsets.Valid || offsets.Start < 0 || offsets.Stop >= len(machine)-4 ||
+		offsets.Stop-offsets.Start+1 != len(digits) {
+		return "", ErrInvalidNationalChecksum
+	}
 	return replaceChecksum(machine[:4+offsets.Start] + digits + machine[5+offsets.Stop:]), nil
 }

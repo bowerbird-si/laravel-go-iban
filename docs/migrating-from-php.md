@@ -41,28 +41,19 @@ Call `c, ok := iban.LookupCountry(code)` first. The getters on `c` use the follo
 | PHP country query suffix | Go getter |
 | --- | --- |
 | `get_country_name` | `Name()` |
-| `get_domestic_example` | `DomesticExample()` |
-| `get_bban_example` | `BBANExample()` |
 | `get_bban_format_swift` | `BBANFormatSWIFT()` |
 | `get_bban_format_regex` | `BBANFormatRegex()` |
 | `get_bban_length` | `BBANLength()` |
-| `get_iban_example` | `IBANExample()` |
 | `get_iban_format_swift` | `IBANFormatSWIFT()` |
 | `get_iban_format_regex` | `IBANFormatRegex()` |
 | `get_iban_length` | `IBANLength()` |
 | `get_bankid_start_offset`, `get_bankid_stop_offset` | `BankIDOffsets()` |
 | `get_branchid_start_offset`, `get_branchid_stop_offset` | `BranchIDOffsets()` |
 | `get_nationalchecksum_start_offset`, `get_nationalchecksum_stop_offset` | `NationalChecksumOffsets()` |
-| `get_registry_edition` | `RegistryEdition()` |
 | `get_country_swift_official` | `SWIFTOfficial()` |
 | `is_sepa` | `SEPA()` |
-| `get_iana` | `IANA()` |
-| `get_iso3166` | `ISO3166()` |
-| `get_parent_registrar` | `ParentRegistrar()` |
-| `get_currency_iso4217` | `CurrencyISO4217()` |
-| `get_central_bank_url` | `CentralBankURL()` |
-| `get_central_bank_name` | `CentralBankName()` |
-| `get_membership` | `Membership()` |
 | `get_is_eu_member` | `IsEUMember()` |
 
 Lengths are integers. Offset ranges include both ends, count from zero within the BBAN and expose a `Valid` flag. The regular-expression strings use Go-compatible syntax with one capture group per layout element.
+
+Example getters, registry effective dates, ccTLD and ISO-code mappings, parent registrars, currency, central-bank details and broader membership classifications are deferred beyond v0.1.0.

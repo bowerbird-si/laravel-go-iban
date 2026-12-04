@@ -17,7 +17,7 @@ source = "github.com/bowerbird-si/laravel-rust-iban@16ac10d2d006112eaffcb86318d1
 path = "testdata/conformance"
 
 [parity]
-level = "partial"
+level = "core"
 verified = 2026-12-04
 
 # Ability IDs follow the shared fixture owner. The matrix records this port's coverage and differences.
@@ -27,14 +27,16 @@ verified = 2026-12-04
 [[ability]]
 id = "iban.verify"
 upstream = "verify_iban($iban, false) / IBAN::Verify()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Validation uses the registered Release 103 prefixes and canonical check digits, with a raw input limit."
 
 [[ability]]
 id = "iban.verify.machine_format_only"
 upstream = "verify_iban($iban, true) / IBAN::VerifyMachineFormatOnly()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Strict parsing also rejects lowercase account letters and noncanonical international check digits."
 
 # --- Formatting ---
 
@@ -111,130 +113,152 @@ reason = "Go uses one exact remainder implementation without a selectable backen
 [[ability]]
 id = "iban.parts.all"
 upstream = "iban_get_parts($iban) / IBAN::Parts()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Registry-dependent components use Release 103 ranges and skip unsupported prefixes."
 
 [[ability]]
 id = "iban.parts.country"
 upstream = "iban_get_country_part($iban) / IBAN::Country()"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestConformance", "testdata/conformance/parts.json#parts-country-be"]
 
 [[ability]]
 id = "iban.parts.checksum"
 upstream = "iban_get_checksum_part($iban) / IBAN::Checksum()"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestConformance", "testdata/conformance/parts.json#parts-checksum-be"]
 
 [[ability]]
 id = "iban.parts.bban"
 upstream = "iban_get_bban_part($iban) / IBAN::BBAN()"
-status = "planned"
+status = "covered"
 core = true
+tests = ["conformance_test.go::TestConformance", "testdata/conformance/parts.json#parts-bban-be"]
 
 [[ability]]
 id = "iban.parts.bank"
 upstream = "iban_get_bank_part($iban) / IBAN::Bank()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Bank identifiers follow Release 103 ranges."
 
 [[ability]]
 id = "iban.parts.branch"
 upstream = "iban_get_branch_part($iban) / IBAN::Branch()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Branch identifiers follow Release 103 ranges."
 
 [[ability]]
 id = "iban.parts.account"
 upstream = "iban_get_account_part($iban) / IBAN::Account()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Account begins after the registered branch or bank position and includes trailing domestic check digits."
 
 [[ability]]
 id = "iban.parts.national_checksum"
 upstream = "iban_get_nationalchecksum_part($iban) / IBAN::NationalChecksum()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Only countries with an implemented explicit check field have a national checksum part."
 
 # --- National checksums ---
 
 [[ability]]
 id = "iban.national_checksum.verify"
 upstream = "iban_verify_nationalchecksum($iban) / IBAN::VerifyNationalChecksum()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "National verification checks input structure and applies the documented country-specific differences."
 
 [[ability]]
 id = "iban.national_checksum.find"
 upstream = "iban_find_nationalchecksum($iban) / IBAN::FindNationalChecksum()"
-status = "planned"
+status = "diverged"
+reason = "National calculation distinguishes malformed input, unsupported rules and impossible digits."
 
 [[ability]]
 id = "iban.national_checksum.set"
 upstream = "iban_set_nationalchecksum($iban) / IBAN::SetNationalChecksum()"
-status = "planned"
+status = "diverged"
+reason = "National repair distinguishes malformed input and unsupported rules and recomputes both checksums."
 
 [[ability]]
 id = "iban.national_checksum.be"
 upstream = "National checksum for Belgium (BE)"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Belgian keys use two digits and remainder zero produces 97."
 
 [[ability]]
 id = "iban.national_checksum.es"
 upstream = "National checksum for Spain (ES)"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance", "testdata/conformance/national_checksum.json#natcheck-es-valid-verify"]
 
 [[ability]]
 id = "iban.national_checksum.fr_rib"
 upstream = "National checksum for the RIB key scheme"
-status = "planned"
+status = "diverged"
+reason = "The French RIB rule runs only for supported registered prefixes."
 
 [[ability]]
 id = "iban.national_checksum.it_cin"
 upstream = "National checksum for Italy and San Marino (IT, SM)"
-status = "planned"
+status = "covered"
+tests = ["conformance_test.go::TestConformance", "testdata/conformance/national_checksum.json#natcheck-it-cin-verify"]
 
 [[ability]]
 id = "iban.national_checksum.mod97_10"
 upstream = "National checksum for ISO 7064 MOD 97-10 countries (ME, MK, PT, RS, SI, TL)"
-status = "planned"
+status = "diverged"
+reason = "National MOD 97 uses canonical pairs and checks every supported numeric Serbian and Slovenian account."
 
 [[ability]]
 id = "iban.national_checksum.nl"
 upstream = "National checksum for the Netherlands (NL eleven-test)"
-status = "planned"
+status = "diverged"
+reason = "The Dutch rule detects legacy exceptions from the account shape and supports verification only."
 
 [[ability]]
 id = "iban.national_checksum.no"
 upstream = "National checksum for Norway (NO Mod 11)"
-status = "planned"
+status = "diverged"
+reason = "The Norwegian rule declines the 00 series and uses the documented weighted calculation."
 
 [[ability]]
 id = "iban.national_checksum.sk"
 upstream = "National checksum for Slovakia (SK Mod 11, verification only)"
-status = "planned"
+status = "diverged"
+reason = "The Slovak rule checks the prefix in addition to the basic number."
 
 # --- Mistranscription suggestions ---
 
 [[ability]]
 id = "iban.mistranscription.suggestions"
 upstream = "iban_mistranscription_suggestions($iban) / IBAN::MistranscriptionSuggestions()"
-status = "planned"
+status = "diverged"
+reason = "The port uses an independently authored confusion table and returns no candidates outside the input limits."
 
 # --- Country registry queries ---
 
 [[ability]]
 id = "iban.country.list"
 upstream = "iban_countries() / IBAN::Countries()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "The registry lists the 89 supported Release 103 prefixes."
 
 [[ability]]
 id = "iban.country.name"
 upstream = "iban_country_get_country_name($code) / IBANCountry::Name()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "English country names follow CLDR 49."
 
 [[ability]]
 id = "iban.country.domestic_example"
@@ -251,18 +275,21 @@ reason = "Deferred beyond v0.1.0. Synthetic BBANs are test data. A published exa
 [[ability]]
 id = "iban.country.bban_format_swift"
 upstream = "iban_country_get_bban_format_swift($code) / IBANCountry::BBANFormatSWIFT()"
-status = "planned"
+status = "covered"
+tests = ["country_test.go::TestRelease103Registry", "testdata/conformance/country.json#country-bban-format-swift-be"]
 
 [[ability]]
 id = "iban.country.bban_format_regex"
 upstream = "iban_country_get_bban_format_regex($code) / IBANCountry::BBANFormatRegex()"
-status = "planned"
+status = "covered"
+tests = ["country_test.go::TestRelease103Registry", "testdata/conformance/country.json#country-bban-format-regex-be"]
 
 [[ability]]
 id = "iban.country.bban_length"
 upstream = "iban_country_get_bban_length($code) / IBANCountry::BBANLength()"
-status = "planned"
+status = "covered"
 core = true
+tests = ["country_test.go::TestRelease103Registry", "testdata/conformance/country.json#country-bban-length-be"]
 
 [[ability]]
 id = "iban.country.iban_example"
@@ -273,33 +300,39 @@ reason = "Deferred beyond v0.1.0. Synthetic IBANs are test data. A published exa
 [[ability]]
 id = "iban.country.iban_format_swift"
 upstream = "iban_country_get_iban_format_swift($code) / IBANCountry::IBANFormatSWIFT()"
-status = "planned"
+status = "covered"
+tests = ["country_test.go::TestRelease103Registry", "testdata/conformance/country.json#country-iban-format-swift-be"]
 
 [[ability]]
 id = "iban.country.iban_format_regex"
 upstream = "iban_country_get_iban_format_regex($code) / IBANCountry::IBANFormatRegex()"
-status = "planned"
+status = "covered"
+tests = ["country_test.go::TestRelease103Registry", "testdata/conformance/country.json#country-iban-format-regex-be"]
 
 [[ability]]
 id = "iban.country.iban_length"
 upstream = "iban_country_get_iban_length($code) / IBANCountry::IBANLength()"
-status = "planned"
+status = "covered"
 core = true
+tests = ["country_test.go::TestRelease103Registry", "testdata/conformance/country.json#country-iban-length-be"]
 
 [[ability]]
 id = "iban.country.bank_id_offsets"
 upstream = "iban_country_get_bankid_start_offset / stop_offset / IBANCountry::BankID*"
-status = "planned"
+status = "diverged"
+reason = "Bank identifier ranges follow Release 103, including the recorded Icelandic difference."
 
 [[ability]]
 id = "iban.country.branch_id_offsets"
 upstream = "iban_country_get_branchid_start_offset / stop_offset / IBANCountry::BranchID*"
-status = "planned"
+status = "diverged"
+reason = "Branch identifier ranges follow the Release 103 structure, including an absent French branch."
 
 [[ability]]
 id = "iban.country.national_checksum_offsets"
 upstream = "iban_country_get_nationalchecksum_start_offset / stop_offset / IBANCountry::NationalChecksum*"
-status = "planned"
+status = "diverged"
+reason = "Only implemented domestic rules with an explicit national checksum field expose a range."
 
 [[ability]]
 id = "iban.country.registry_edition"
@@ -310,13 +343,15 @@ reason = "Deferred beyond v0.1.0. The package records the source release, but pe
 [[ability]]
 id = "iban.country.swift_official"
 upstream = "iban_country_get_country_swift_official($code) / IBANCountry::SWIFTOfficial()"
-status = "planned"
+status = "covered"
+tests = ["country_test.go::TestRelease103Registry", "testdata/conformance/country.json#country-swift-official-be"]
 
 [[ability]]
 id = "iban.country.is_sepa"
 upstream = "iban_country_is_sepa($code) / IBANCountry::IsSEPA()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "The SEPA flag follows EPC409-09 v8.0, including Albania, Moldova, Montenegro, North Macedonia and Serbia."
 
 [[ability]]
 id = "iban.country.iana"
@@ -363,16 +398,19 @@ reason = "Deferred beyond v0.1.0. The EU validation flag is in scope. The broade
 [[ability]]
 id = "iban.country.is_eu_member"
 upstream = "iban_country_get_is_eu_member($code) / IBANCountry::IsEuMember()"
-status = "planned"
+status = "covered"
+tests = ["country_test.go::TestRelease103Registry", "testdata/conformance/country.json#country-is-eu-member-be"]
 
 # --- Object-oriented wrappers ---
 
 [[ability]]
 id = "iban.oo.iban_wrapper"
 upstream = "PHP_IBAN\\IBAN"
-status = "planned"
+status = "diverged"
+reason = "Validated Go values are immutable and repair methods return new values."
 
 [[ability]]
 id = "iban.oo.country_wrapper"
 upstream = "PHP_IBAN\\IBANCountry"
-status = "planned"
+status = "diverged"
+reason = "Country lookups return immutable values and snapshots include only in-scope getters."

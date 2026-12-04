@@ -18,11 +18,14 @@ type element struct {
 	kind  byte
 }
 
+//go:generate scripts/gen-registry
+
 type countryRecord struct {
-	code, name, layout, domestic, bban, iban, edition, currency, bankName, bankURL string
-	bank, branch, national                                                         OffsetRange
-	elements                                                                       []element
-	length                                                                         int
+	code, name, layout     string
+	bank, branch, national OffsetRange
+	elements               []element
+	length                 int
+	sepa, eu               bool
 }
 
 // Country is an immutable country registry entry, analogous to PHP's country wrapper.
@@ -51,7 +54,7 @@ func LookupCountry(code string) (Country, bool) {
 	if !isLetter(code[0]) || !isLetter(code[1]) {
 		return Country{}, false
 	}
-	index, found := slices.BinarySearchFunc(registry, code, func(record countryRecord, code string) int {
+	index, found := slices.BinarySearchFunc(registry[:], code, func(record countryRecord, code string) int {
 		return strings.Compare(record.code, code)
 	})
 	if !found {
@@ -72,15 +75,6 @@ func (c Country) Code() string { return c.data().code }
 
 // Name returns the country name like PHP's iban_country_get_country_name, such as "Belgium".
 func (c Country) Name() string { return c.data().name }
-
-// DomesticExample returns the domestic example like PHP's iban_country_get_domestic_example.
-func (c Country) DomesticExample() string { return c.data().domestic }
-
-// BBANExample returns the example BBAN like PHP's iban_country_get_bban_example.
-func (c Country) BBANExample() string { return c.data().bban }
-
-// IBANExample returns the electronic example like PHP's iban_country_get_iban_example.
-func (c Country) IBANExample() string { return c.data().iban }
 
 // BBANFormatSWIFT returns the BBAN notation like PHP's iban_country_get_bban_format_swift,
 // such as "3!n7!n2!n" for Belgium.
@@ -153,99 +147,14 @@ func (c Country) BranchIDOffsets() OffsetRange { return c.data().branch }
 // and iban_country_get_nationalchecksum_stop_offset.
 func (c Country) NationalChecksumOffsets() OffsetRange { return c.data().national }
 
-// RegistryEdition returns the effective date like PHP's iban_country_get_registry_edition.
-func (c Country) RegistryEdition() string { return c.data().edition }
-
 // SWIFTOfficial reports SWIFT registration like PHP's iban_country_get_country_swift_official.
 func (c Country) SWIFTOfficial() bool { return c.record != nil }
 
-// IANA returns the ccTLD like PHP's iban_country_get_iana, such as "uk" for GB.
-func (c Country) IANA() string {
-	switch c.Code() {
-	case "GB":
-		return "uk"
-	case "XK":
-		return ""
-	default:
-		return strings.ToLower(c.Code())
-	}
-}
-
-// ISO3166 returns the alpha-2 code like PHP's iban_country_get_iso3166, or empty for XK.
-func (c Country) ISO3166() string {
-	if c.Code() == "XK" {
-		return ""
-	}
-	return c.Code()
-}
-
-// ParentRegistrar returns the registrar like PHP's iban_country_get_parent_registrar,
-// such as "DK" for FO.
-func (c Country) ParentRegistrar() string {
-	switch c.Code() {
-	case "FO", "GL":
-		return "DK"
-	default:
-		return ""
-	}
-}
-
-// CurrencyISO4217 returns the currency like PHP's iban_country_get_currency_iso4217.
-func (c Country) CurrencyISO4217() string { return c.data().currency }
-
-// CentralBankURL returns the bank URL like PHP's iban_country_get_central_bank_url.
-func (c Country) CentralBankURL() string { return c.data().bankURL }
-
-// CentralBankName returns the bank name like PHP's iban_country_get_central_bank_name.
-func (c Country) CentralBankName() string { return c.data().bankName }
-
-// Membership describes the geographical group from PHP's iban_country_get_membership.
-type Membership uint8
-
-const (
-	// MembershipNone applies outside SEPA, such as in Brazil.
-	MembershipNone Membership = iota
-	// MembershipEU applies to EU members, such as Belgium.
-	MembershipEU
-	// MembershipEFTA applies to EFTA members, such as Switzerland.
-	MembershipEFTA
-	// MembershipOther applies to other SEPA countries, such as the United Kingdom.
-	MembershipOther
-)
-
-// String returns the PHP membership label, such as "eu_member".
-func (m Membership) String() string {
-	switch m {
-	case MembershipEU:
-		return "eu_member"
-	case MembershipEFTA:
-		return "efta_member"
-	case MembershipOther:
-		return "other_member"
-	default:
-		return "non_member"
-	}
-}
-
-// Membership returns the group like PHP's iban_country_get_membership.
-func (c Country) Membership() Membership {
-	switch c.Code() {
-	case "AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK":
-		return MembershipEU
-	case "CH", "IS", "LI", "NO":
-		return MembershipEFTA
-	case "AD", "AL", "GB", "GI", "MC", "MD", "ME", "MK", "RS", "SM", "VA":
-		return MembershipOther
-	default:
-		return MembershipNone
-	}
-}
-
 // SEPA reports SEPA membership like PHP's iban_country_is_sepa.
-func (c Country) SEPA() bool { return c.Membership() != MembershipNone }
+func (c Country) SEPA() bool { return c.data().sepa }
 
-// IsEUMember reports EU membership like PHP's iban_country_is_eu_member.
-func (c Country) IsEUMember() bool { return c.Membership() == MembershipEU }
+// IsEUMember reports EU membership like PHP's iban_country_get_is_eu_member.
+func (c Country) IsEUMember() bool { return c.data().eu }
 
 func (c Country) matchesBBAN(bban string) bool {
 	offset := 0

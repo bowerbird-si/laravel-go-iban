@@ -28,6 +28,196 @@
     "reason": "The check digits must be in the canonical ISO range 02–98.",
     "spec_row": "accepts check digits `00`, `01`, `99`"
   },
+  "country-bban-example-be": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-bban-length-ma-php-defect": {
+    "expected": false,
+    "reason": "Go only registers Release 103 prefixes.",
+    "spec_row": "125 prefixes"
+  },
+  "country-branch-id-offsets-nl-php-defect": {
+    "expected": {
+      "start": "",
+      "stop": ""
+    },
+    "reason": "Release 103 defines no branch range for NL.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "country-central-bank-name-be": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-central-bank-url-be": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-central-bank-url-mc-none": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-currency-aa-none": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-currency-be": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-currency-gb": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-domestic-example-be": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-iana-gb": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-iana-xk-none": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-iban-example-be": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-iso3166-gb": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-iso3166-xk-none": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-list-summary": {
+    "expected": {
+      "count": 89,
+      "present": {
+        "AA": false,
+        "BE": true,
+        "DE": true,
+        "ES": true,
+        "FK": true,
+        "FR": true,
+        "GB": true,
+        "IT": true,
+        "LY": true,
+        "MN": true,
+        "NL": true,
+        "NO": true,
+        "SK": true,
+        "SO": true,
+        "XK": true,
+        "ZZ": false
+      }
+    },
+    "reason": "Go only registers Release 103 prefixes.",
+    "spec_row": "125 prefixes"
+  },
+  "country-membership-be-eu": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-membership-br-non": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-membership-ch-efta": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-membership-gb-other": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-parent-registrar-ax": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-parent-registrar-be-none": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-parent-registrar-fo": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-registry-edition-be": {
+    "expected": {
+      "scope": "deferred beyond v0.1.0"
+    },
+    "reason": "The getter is deferred beyond the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "country-swift-official-aa": {
+    "expected": false,
+    "reason": "Go only registers Release 103 prefixes.",
+    "spec_row": "125 prefixes"
+  },
   "format-human-unclean-dashes-php-quirk": {
     "expected": "BE68 5390",
     "reason": "Paper formatting normalizes text before grouping.",
@@ -82,12 +272,71 @@
     "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits.",
     "spec_row": "one digit written for"
   },
+  "natcheck-bj-uemoa-rib-verify": {
+    "expected": {
+      "error": "ErrUnknownCountry"
+    },
+    "reason": "Raw national checks require a registered prefix.",
+    "spec_row": "125 prefixes"
+  },
   "natcheck-find-wrong-length-be": {
     "expected": {
       "error": "ErrInvalidLength"
     },
     "reason": "National check helpers validate input length.",
     "spec_row": "for a wrong length, an unknown country or malformed input"
+  },
+  "natcheck-ga-cemac-rib-verify": {
+    "expected": {
+      "error": "ErrUnknownCountry"
+    },
+    "reason": "Raw national checks require a registered prefix.",
+    "spec_row": "125 prefixes"
+  },
+  "natcheck-gf-territory-unwired-in-php": {
+    "expected": {
+      "error": "ErrUnknownCountry"
+    },
+    "reason": "Raw national checks require a registered prefix.",
+    "spec_row": "125 prefixes"
+  },
+  "natcheck-mk-letter-a-find": {
+    "expected": {
+      "error": "ErrNationalChecksumUnsupported"
+    },
+    "reason": "The national rule only applies to numeric North Macedonian BBANs.",
+    "spec_row": "MK with letters is unsupported"
+  },
+  "natcheck-mk-letter-a-set": {
+    "expected": {
+      "error": "ErrNationalChecksumUnsupported"
+    },
+    "reason": "The national rule only applies to numeric North Macedonian BBANs.",
+    "spec_row": "MK with letters is unsupported"
+  },
+  "natcheck-mk-letter-a-verify": {
+    "expected": "",
+    "reason": "The national rule only applies to numeric North Macedonian BBANs.",
+    "spec_row": "MK with letters is unsupported"
+  },
+  "natcheck-mk-letter-z-find": {
+    "expected": {
+      "error": "ErrNationalChecksumUnsupported"
+    },
+    "reason": "The national rule only applies to numeric North Macedonian BBANs.",
+    "spec_row": "MK with letters is unsupported"
+  },
+  "natcheck-mk-letter-z-set": {
+    "expected": {
+      "error": "ErrNationalChecksumUnsupported"
+    },
+    "reason": "The national rule only applies to numeric North Macedonian BBANs.",
+    "spec_row": "MK with letters is unsupported"
+  },
+  "natcheck-mk-letter-z-verify": {
+    "expected": "",
+    "reason": "The national rule only applies to numeric North Macedonian BBANs.",
+    "spec_row": "MK with letters is unsupported"
   },
   "natcheck-nl-11proof-find-unsupported": {
     "expected": {
@@ -106,12 +355,334 @@
     "reason": "Dutch accounts with seven or fewer significant digits are unsupported.",
     "spec_row": "exempts every `INGB`"
   },
+  "natcheck-no-find-corrupted-php-defect": {
+    "expected": 7,
+    "reason": "Go computes the Norwegian digit as 11 minus the weighted remainder, with zero preserved.",
+    "spec_row": "the digit computed for a wrong input does not verify"
+  },
+  "natcheck-no-set-corrupted-php-defect": {
+    "expected": "NO9386011117947",
+    "reason": "Go computes the Norwegian digit as 11 minus the weighted remainder, with zero preserved.",
+    "spec_row": "the digit computed for a wrong input does not verify"
+  },
+  "natcheck-pt-mod97-q0-canonical-98-verify": {
+    "expected": true,
+    "reason": "The national rule uses the canonical pair and applies to all supported numeric banks.",
+    "spec_row": "canonical pair; rule applied to every numeric"
+  },
+  "natcheck-pt-mod97-q0-find": {
+    "expected": "98",
+    "reason": "The national rule uses the canonical pair and applies to all supported numeric banks.",
+    "spec_row": "canonical pair; rule applied to every numeric"
+  },
+  "natcheck-pt-mod97-q0-noncanonical-01-verify": {
+    "expected": false,
+    "reason": "The national rule uses the canonical pair and applies to all supported numeric banks.",
+    "spec_row": "canonical pair; rule applied to every numeric"
+  },
+  "natcheck-pt-mod97-q0-set": {
+    "expected": "PT50000000000000000009798",
+    "reason": "The national rule uses the canonical pair and applies to all supported numeric banks.",
+    "spec_row": "canonical pair; rule applied to every numeric"
+  },
+  "natcheck-pt-mod97-q1-canonical-97-verify": {
+    "expected": true,
+    "reason": "The national rule uses the canonical pair and applies to all supported numeric banks.",
+    "spec_row": "canonical pair; rule applied to every numeric"
+  },
+  "natcheck-pt-mod97-q1-find": {
+    "expected": "97",
+    "reason": "The national rule uses the canonical pair and applies to all supported numeric banks.",
+    "spec_row": "canonical pair; rule applied to every numeric"
+  },
+  "natcheck-pt-mod97-q1-noncanonical-00-verify": {
+    "expected": false,
+    "reason": "The national rule uses the canonical pair and applies to all supported numeric banks.",
+    "spec_row": "canonical pair; rule applied to every numeric"
+  },
+  "natcheck-pt-mod97-q1-set": {
+    "expected": "PT50000000000000000006597",
+    "reason": "The national rule uses the canonical pair and applies to all supported numeric banks.",
+    "spec_row": "canonical pair; rule applied to every numeric"
+  },
+  "natcheck-rs-bank908-skipped": {
+    "expected": true,
+    "reason": "The national rule uses the canonical pair and applies to all supported numeric banks.",
+    "spec_row": "canonical pair; rule applied to every numeric"
+  },
+  "natcheck-set-unsupported-country-de": {
+    "expected": {
+      "error": "ErrNationalChecksumUnsupported"
+    },
+    "reason": "Repair returns a typed error when calculation is unavailable.",
+    "spec_row": "for a wrong length, an unknown country or malformed input"
+  },
+  "natcheck-si-bank01-skipped": {
+    "expected": true,
+    "reason": "The national rule uses the canonical pair and applies to all supported numeric banks.",
+    "spec_row": "canonical pair; rule applied to every numeric"
+  },
+  "natcheck-sk-find-unsupported": {
+    "expected": {
+      "error": "ErrNationalChecksumUnsupported"
+    },
+    "reason": "Repair returns a typed error when calculation is unavailable.",
+    "spec_row": "for a wrong length, an unknown country or malformed input"
+  },
+  "natcheck-sk-invalid-prefix-php-gap": {
+    "expected": false,
+    "reason": "Both the Slovak prefix and basic number must pass their weighted checks.",
+    "spec_row": "basic number only"
+  },
+  "natcheck-sk-set-unsupported": {
+    "expected": {
+      "error": "ErrNationalChecksumUnsupported"
+    },
+    "reason": "Repair returns a typed error when calculation is unavailable.",
+    "spec_row": "for a wrong length, an unknown country or malformed input"
+  },
+  "oo-country-be-snapshot": {
+    "expected": {
+      "bank_id_start": "0",
+      "bank_id_stop": "2",
+      "bban_length": "12",
+      "branch_id_start": "",
+      "branch_id_stop": "",
+      "code": "BE",
+      "iban_length": "16",
+      "is_eu_member": true,
+      "is_sepa": "1",
+      "name": "Belgium",
+      "national_checksum_start": "10",
+      "national_checksum_stop": "11",
+      "swift_official": "1"
+    },
+    "reason": "The snapshot covers the country getters available in the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
+  "oo-country-gb-snapshot": {
+    "expected": {
+      "bank_id_start": "0",
+      "bank_id_stop": "3",
+      "bban_length": "18",
+      "branch_id_start": "4",
+      "branch_id_stop": "9",
+      "code": "GB",
+      "iban_length": "22",
+      "is_eu_member": false,
+      "is_sepa": "1",
+      "name": "United Kingdom",
+      "national_checksum_start": "",
+      "national_checksum_stop": "",
+      "swift_official": "1"
+    },
+    "reason": "The snapshot covers the country getters available in the first release.",
+    "spec_row": "example and supplemental metadata getters are available"
+  },
   "oo-country-unknown-snapshot": {
     "expected": {
       "found": false
     },
     "reason": "Country lookup returns the zero value and false for unknown prefixes.",
     "spec_row": "mutable objects; unused arguments"
+  },
+  "oo-iban-be-human-snapshot": {
+    "expected": {
+      "account": "007547034",
+      "bank": "539",
+      "bban": "539007547034",
+      "branch": "",
+      "checksum": "68",
+      "countries_count": 89,
+      "country": "BE",
+      "find_checksum": "68",
+      "find_national_checksum": 34,
+      "human_format": "BE68 5390 0754 7034",
+      "machine_format": "BE68539007547034",
+      "national_checksum": "34",
+      "obfuscated_format": "BE** **** **** 7034",
+      "parts": {
+        "account": "007547034",
+        "bank": "539",
+        "bban": "539007547034",
+        "branch": "",
+        "checksum": "68",
+        "country": "BE",
+        "nationalchecksum": "34"
+      },
+      "verify": true,
+      "verify_checksum": true,
+      "verify_machine_format_only": false,
+      "verify_national_checksum": true
+    },
+    "reason": "The country count covers exactly the registered Release 103 prefixes.",
+    "spec_row": "125 prefixes"
+  },
+  "parts-all-fr": {
+    "expected": {
+      "account": "010050500013M02606",
+      "bank": "20041",
+      "bban": "20041010050500013M02606",
+      "branch": "",
+      "checksum": "14",
+      "country": "FR",
+      "nationalchecksum": "06"
+    },
+    "reason": "Release 103 leaves the branch identifier field blank on the France page. The port exposes no registered branch and the account slice starts after the bank. The RIB check still uses the separate five branch digits defined by ECBS TR201.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "parts-natcheck-al-single-digit": {
+    "expected": "",
+    "reason": "National checksum ranges are defined only for the national algorithms in the spec.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "parts-release-103-al-php-offsets": {
+    "expected": {
+      "account": "3672940518367294",
+      "bank": "729",
+      "bban": "729405183672940518367294",
+      "branch": "40518",
+      "checksum": "13",
+      "country": "AL",
+      "nationalchecksum": ""
+    },
+    "reason": "Release 103 includes BBAN position 8 in the branch identifier. The account slice therefore starts at 9.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "parts-release-103-cz-php-offsets": {
+    "expected": {
+      "account": "0518367294051836",
+      "bank": "7294",
+      "bban": "72940518367294051836",
+      "branch": "",
+      "checksum": "25",
+      "country": "CZ",
+      "nationalchecksum": ""
+    },
+    "reason": "Release 103 lists the bank at positions 1–4 and leaves the branch undefined. The account slice includes the following prefix positions.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "parts-release-103-eg-php-offsets": {
+    "expected": {
+      "account": "36729405183672940",
+      "bank": "7294",
+      "bban": "7294051836729405183672940",
+      "branch": "0518",
+      "checksum": "22",
+      "country": "EG",
+      "nationalchecksum": ""
+    },
+    "reason": "Release 103 assigns four digits each to the bank and branch identifiers. The account slice starts after the eighth digit.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "parts-release-103-fr-php-offsets": {
+    "expected": {
+      "account": "518367294051836729",
+      "bank": "72940",
+      "bban": "72940518367294051836729",
+      "branch": "",
+      "checksum": "16",
+      "country": "FR",
+      "nationalchecksum": "29"
+    },
+    "reason": "Release 103 leaves the branch identifier field blank on the France page. The port exposes no registered branch and the account slice starts after the bank. The RIB check still uses the separate five branch digits defined by ECBS TR201.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "parts-release-103-is-php-offsets": {
+    "expected": {
+      "account": "051836729405183672",
+      "bank": "72",
+      "bban": "7294051836729405183672",
+      "branch": "94",
+      "checksum": "74",
+      "country": "IS",
+      "nationalchecksum": ""
+    },
+    "reason": "Release 103 assigns the first two positions to the bank and the next two to the branch. The account slice starts at 5.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "parts-release-103-pt-php-offsets": {
+    "expected": {
+      "account": "05183672940518367",
+      "bank": "7294",
+      "bban": "729405183672940518367",
+      "branch": "",
+      "checksum": "27",
+      "country": "PT",
+      "nationalchecksum": "67"
+    },
+    "reason": "Release 103 leaves the branch identifier field blank. The account slice starts after the four-digit bank identifier.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "parts-release-103-qa-php-offsets": {
+    "expected": {
+      "account": "051836729405183672940",
+      "bank": "MZQW",
+      "bban": "MZQW051836729405183672940",
+      "branch": "",
+      "checksum": "41",
+      "country": "QA",
+      "nationalchecksum": ""
+    },
+    "reason": "Release 103 lists a four-letter bank identifier and leaves the branch undefined. The account slice starts at 5.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "parts-release-103-sc-php-offsets": {
+    "expected": {
+      "account": "3672940518367294RTY",
+      "bank": "MZQW05",
+      "bban": "MZQW05183672940518367294RTY",
+      "branch": "18",
+      "checksum": "76",
+      "country": "SC",
+      "nationalchecksum": ""
+    },
+    "reason": "Release 103 includes six positions in the bank identifier and two in the branch. The account slice starts at the same position in both implementations.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "parts-release-103-si-php-offsets": {
+    "expected": {
+      "account": "5183672940",
+      "bank": "72940",
+      "bban": "729405183672940",
+      "branch": "",
+      "checksum": "55",
+      "country": "SI",
+      "nationalchecksum": "40"
+    },
+    "reason": "Release 103 registers the first five positions as a single bank identifier without a separate branch. The account slice starts at the same position in both implementations.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "parts-release-103-sk-php-offsets": {
+    "expected": {
+      "account": "0518367294051836",
+      "bank": "7294",
+      "bban": "72940518367294051836",
+      "branch": "",
+      "checksum": "23",
+      "country": "SK",
+      "nationalchecksum": ""
+    },
+    "reason": "Release 103 lists the bank at positions 1–4 and leaves the branch undefined. The account slice includes the six-digit account prefix.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "parts-release-103-tl-php-offsets": {
+    "expected": {
+      "account": "4051836729405183",
+      "bank": "729",
+      "bban": "7294051836729405183",
+      "branch": "",
+      "checksum": "37",
+      "country": "TL",
+      "nationalchecksum": "83"
+    },
+    "reason": "Release 103 registers the first three positions as the bank and leaves the branch undefined. The account slice starts at 4.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "verify-aa-iiban-valid": {
+    "expected": false,
+    "reason": "Go only registers Release 103 prefixes.",
+    "spec_row": "125 prefixes"
   },
   "verify-be-check-digits-00-noncanonical": {
     "expected": false,
@@ -132,5 +703,30 @@
     "expected": false,
     "reason": "Validation applies the raw input limit before normalization.",
     "spec_row": "no limit on input length"
+  },
+  "verify-release-103-br-alphanumeric-bank": {
+    "expected": true,
+    "reason": "Go validates the character classes in the Release 103 country layout.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "verify-release-103-br-numeric-account-type": {
+    "expected": true,
+    "reason": "Go validates the character classes in the Release 103 country layout.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "verify-release-103-qa-alphanumeric-account": {
+    "expected": true,
+    "reason": "Go validates the character classes in the Release 103 country layout.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "verify-release-103-sv-wrong-class": {
+    "expected": false,
+    "reason": "Go validates the character classes in the Release 103 country layout.",
+    "spec_row": "125 entries from an older registry snapshot"
+  },
+  "verify-strict-fr-lowercase-bban-php-quirk": {
+    "expected": false,
+    "reason": "Strict validation requires uppercase ASCII.",
+    "spec_row": "lower-case letters pass in `c` positions"
   }
 }

@@ -170,6 +170,11 @@ func TestRuleFilters(t *testing.T) {
 		{"relaxed", nil, namedString("iban: be68 5390-0754 7034"), true},
 		{"strict", []RuleOption{MachineFormatOnly()}, "be68539007547034", false},
 		{"EU", []RuleOption{EUMemberOnly(), SEPAOnly()}, "BE68539007547034", true},
+		{"SEPA outside EU", []RuleOption{SEPAOnly()}, "GB29NWBK60161331926819", true},
+		{"EU excludes UK", []RuleOption{EUMemberOnly()}, "GB29NWBK60161331926819", false},
+		{"unsupported optional", []RuleOption{VerifyNationalChecksum()}, "DE89370400440532013000", true},
+		{"unsupported required", []RuleOption{RequireNationalChecksum()}, "DE89370400440532013000", false},
+
 		{"default check", nil, nationalMismatch, true},
 		{"national check", []RuleOption{VerifyNationalChecksum()}, nationalMismatch, false},
 		{"required national", []RuleOption{RequireNationalChecksum()}, "BE68539007547034", true},

@@ -42,3 +42,10 @@ changed and how you tested it. A breaking change also adds a **Breaking:** line 
 
 If your first CI run is waiting for approval, a maintainer will review it; you don't need to resubmit. A
 maintainer reviews every pull request. If you aren't sure where to start, open an issue first.
+
+## Update the registry
+
+The checked-in [country facts](design/countries.json) carry their sources and use one-based inclusive
+BBAN positions. Update the reviewed facts and the shared black-box fixtures before regenerating Go
+records. Keep the raw SWIFT registry outside Git. Record source and offset changes in the design
+documents, then run `go generate .` and `scripts/kit ci`.

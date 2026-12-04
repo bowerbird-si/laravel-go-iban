@@ -1065,6 +1065,8 @@ gives every rendering.
 | `iban.country.currency_iso4217` | older codes | current codes | ISO 4217; EPC409-09 v8.0 §5 |
 | `iban.country.central_bank_url` | `http://` URLs | `https://` URLs | — |
 | `iban.country.iana`, `iban.country.iso3166` | some copied or outdated values | IANA and ISO lists | Section 2.3 |
+| Country getter release scope (Section 2) | example and supplemental metadata getters are available | deferred beyond v0.1.0; country snapshots contain only in-scope fields | v0.1.0 registry fields |
+| `iban.national_checksum.mod97_10` | answers for MK with letters | MK with letters is unsupported | Section 4.5 |
 | `iban.config.disable_gmp` | a runtime setting | nothing to select | — |
 | `iban.oo.iban_wrapper`, `iban.oo.country_wrapper` | mutable objects; unused arguments | immutable values | Section 4.8 |
 
@@ -1077,7 +1079,7 @@ gives every rendering.
 | 2026-12-04 | Spec writer | Go port session | Read `globalcitizen/php-iban` `v5.03b` source, tests and data to record its observable behaviour; removed the local checkout. Scaffolded this repository without implementation code. Wrote this specification from that behaviour and the public standards cited above, including the confusion table of Section 4.6, which was written from the stated principle and not transcribed. Had the specification reviewed five times by an independent reviewer and folded the findings in. |
 | 2026-12-04 | Spec handover | Shared fixture-owner session | Clarified the validation and error contract and documented how to compare the additional synthetic cases. |
 | 2026-12-04 | Spec handover | Shared fixture owner | Mirrored the Release 103 structural facts, CIN cases and raw national-operation findings. |
-| — | Implementer | — | Not started. Has not read the PHP source. |
+| 2026-12-04 | Implementer | Go implementation session | Implemented from this specification, the reviewed structural facts, and synced black-box fixtures. Did not read the PHP source, tests or data. |
 
 The Release 103 TXT digest awaits the maintainer's browser download.
 

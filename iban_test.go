@@ -115,7 +115,7 @@ func TestBelgianIBAN(t *testing.T) {
 	}
 	country, ok := LookupCountry("be")
 	if !ok || country.IBANLength() != 16 || country.IBANFormatSWIFT() != "BE2!n3!n7!n2!n" ||
-		!country.SEPA() || !country.IsEUMember() || country.CurrencyISO4217() != "EUR" {
+		!country.SEPA() || !country.IsEUMember() {
 		t.Errorf("unexpected Belgian registry entry")
 	}
 	if status, err := VerifyNationalChecksum(machine); status != NationalChecksumValid || err != nil {
