@@ -47,7 +47,7 @@ Follows [globalcitizen/php-iban](https://github.com/globalcitizen/php-iban) v5.0
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| partial | 59 | 0 | 0 | 59 | 257 | 2026-12-04 |
+| partial | 59 | 2 | 8 | 49 | 257 | 2026-12-04 |
 
 Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->

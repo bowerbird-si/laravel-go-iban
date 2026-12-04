@@ -20,9 +20,7 @@ path = "testdata/conformance"
 level = "partial"
 verified = 2026-12-04
 
-# The 59 ability rows are the owner's, all `planned` here: this repository holds the specification and
-# the synced fixtures only. Set each row's status and tests for this port when the implementation
-# starts; the ids stay the owner's (`scripts/kit parity sync` checks that).
+# Ability IDs follow the shared fixture owner. The matrix records this port's coverage and differences.
 
 # --- Core validation ---
 
@@ -43,60 +41,70 @@ core = true
 [[ability]]
 id = "iban.format.machine"
 upstream = "iban_to_machine_format($iban) / IBAN::MachineFormat()"
-status = "planned"
+status = "covered"
 core = true
+tests = ["format_test.go::TestToMachineFormat"]
 
 [[ability]]
 id = "iban.format.human"
 upstream = "iban_to_human_format($iban) / IBAN::HumanFormat()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Paper formatting normalizes first, including lowercase letters, tags, and separators."
 
 [[ability]]
 id = "iban.format.obfuscated"
 upstream = "iban_to_obfuscated_format($iban) / IBAN::ObfuscatedFormat()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Obfuscation rejects electronic strings under six characters and raw strings over 1024 bytes."
 
 # --- ISO/IEC 7064 MOD 97-10 checksums ---
 
 [[ability]]
 id = "iban.checksum.verify"
 upstream = "iban_verify_checksum($iban) / IBAN::VerifyChecksum()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Verification requires canonical check digits in 02–98 and rejects raw strings over 1024 bytes."
 
 [[ability]]
 id = "iban.checksum.find"
 upstream = "iban_find_checksum($iban) / IBAN::FindChecksum()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Checksum generation requires at least five electronic characters and rejects raw strings over 1024 bytes."
 
 [[ability]]
 id = "iban.checksum.set"
 upstream = "iban_set_checksum($iban) / IBAN::SetChecksum()"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Checksum repair requires at least five electronic characters and rejects raw strings over 1024 bytes."
 
 [[ability]]
 id = "iban.checksum.string_replace"
 upstream = "iban_checksum_string_replace($s) / IBAN::ChecksumStringReplace()"
-status = "planned"
+status = "covered"
+tests = ["checksum_test.go::TestChecksumStringReplace"]
 
 [[ability]]
 id = "iban.checksum.mod97_10"
 upstream = "iban_mod97_10($numeric_representation)"
-status = "planned"
+status = "diverged"
+reason = "The MOD 97 predicate only accepts nonempty decimal strings up to 1024 bytes."
 
 [[ability]]
 id = "iban.checksum.mod97_10_checksum"
 upstream = "iban_mod97_10_checksum($numeric_representation)"
-status = "planned"
+status = "diverged"
+reason = "The remainder helper only accepts nonempty decimal strings up to 1024 bytes."
 
 [[ability]]
 id = "iban.config.disable_gmp"
 upstream = "PHP GMP arithmetic backend toggle"
-status = "planned"
+status = "diverged"
+reason = "Go uses one exact remainder implementation without a selectable backend."
 
 # --- Component extraction ---
 

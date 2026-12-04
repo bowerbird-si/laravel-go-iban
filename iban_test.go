@@ -53,6 +53,17 @@ func FuzzParse(f *testing.F) {
 		f.Add(seed)
 	}
 	f.Fuzz(func(t *testing.T, input string) {
+		_ = ExtractParts(input)
+		_, _ = VerifyNationalChecksum(input)
+		_, _ = FindNationalChecksum(input)
+		if repaired, err := SetNationalChecksum(input); err == nil {
+			if !VerifyStrict(repaired) {
+				t.Fatal("repair returned a structurally invalid IBAN")
+			}
+			if status, err := VerifyNationalChecksum(repaired); status != NationalChecksumValid || err != nil {
+				t.Fatalf("repaired digits failed national validation: %v, %v", status, err)
+			}
+		}
 		for _, strict := range []bool{false, true} {
 			value, err := parse(input, strict)
 			if err != nil {
