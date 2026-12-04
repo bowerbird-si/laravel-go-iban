@@ -192,3 +192,29 @@ func TestRuleFilters(t *testing.T) {
 		})
 	}
 }
+
+func TestLaravelRequestDefaultModes(t *testing.T) {
+	const defaultValue = "BE68539007547034"
+	for _, body := range []string{`{}`, `{"account":""}`, `{"account":null}`} {
+		request := httptest.NewRequest("POST", "/", strings.NewReader(body))
+		request.Header.Set("Content-Type", "application/json")
+		form := ibanForm{Account: defaultValue}
+		record := &recordingRule{}
+		if err := web.NewRequest(request).ValidateInto(&form, rule.Field(&form.Account, record)); err != nil {
+			t.Fatalf("body %s: %v", body, err)
+		}
+		if len(record.fields) != 0 {
+			t.Fatalf("body %s called the ordinary rule for a blank field", body)
+		}
+	}
+
+	request := httptest.NewRequest("GET", "/?account=", nil)
+	form := ibanForm{Account: defaultValue}
+	record := &recordingRule{}
+	if err := web.NewRequest(request).QueryInto(&form, rule.Field(&form.Account, record)); err != nil {
+		t.Fatal(err)
+	}
+	if len(record.fields) != 1 || record.fields[0].Value != defaultValue || !record.fields[0].Present {
+		t.Fatalf("query rule did not receive the default exactly once: %+v", record.fields)
+	}
+}

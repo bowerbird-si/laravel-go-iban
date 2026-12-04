@@ -120,23 +120,23 @@ reason = "Registry-dependent components use Release 103 ranges and skip unsuppor
 [[ability]]
 id = "iban.parts.country"
 upstream = "iban_get_country_part($iban) / IBAN::Country()"
-status = "covered"
+status = "diverged"
 core = true
-tests = ["conformance_test.go::TestConformance", "testdata/conformance/parts.json#parts-country-be"]
+reason = "The raw input length limit applies before country extraction."
 
 [[ability]]
 id = "iban.parts.checksum"
 upstream = "iban_get_checksum_part($iban) / IBAN::Checksum()"
-status = "covered"
+status = "diverged"
 core = true
-tests = ["conformance_test.go::TestConformance", "testdata/conformance/parts.json#parts-checksum-be"]
+reason = "The raw input length limit applies before checksum extraction."
 
 [[ability]]
 id = "iban.parts.bban"
 upstream = "iban_get_bban_part($iban) / IBAN::BBAN()"
-status = "covered"
+status = "diverged"
 core = true
-tests = ["conformance_test.go::TestConformance", "testdata/conformance/parts.json#parts-bban-be"]
+reason = "The raw input length limit applies before BBAN extraction."
 
 [[ability]]
 id = "iban.parts.bank"
@@ -287,9 +287,9 @@ tests = ["country_test.go::TestRelease103Registry", "testdata/conformance/countr
 [[ability]]
 id = "iban.country.bban_length"
 upstream = "iban_country_get_bban_length($code) / IBANCountry::BBANLength()"
-status = "covered"
+status = "diverged"
 core = true
-tests = ["country_test.go::TestRelease103Registry", "testdata/conformance/country.json#country-bban-length-be"]
+reason = "BBAN lengths are available only for registered Release 103 prefixes."
 
 [[ability]]
 id = "iban.country.iban_example"
@@ -343,8 +343,8 @@ reason = "Deferred beyond v0.1.0. The package records the source release, but pe
 [[ability]]
 id = "iban.country.swift_official"
 upstream = "iban_country_get_country_swift_official($code) / IBANCountry::SWIFTOfficial()"
-status = "covered"
-tests = ["country_test.go::TestRelease103Registry", "testdata/conformance/country.json#country-swift-official-be"]
+status = "diverged"
+reason = "Every supported country is SWIFT-registered. Lookup excludes unregistered PHP entries."
 
 [[ability]]
 id = "iban.country.is_sepa"

@@ -18,9 +18,9 @@ const fixtureDir = "testdata/conformance"
 type fixtureCase struct {
 	ID, Ability, Op string
 	Input           struct {
-		IBAN, Value, Numeric, Country, Initial string
-		MachineFormatOnly                      bool     `json:"machine_format_only"`
-		CheckCodes                             []string `json:"check_codes"`
+		IBAN, Value, Numeric, Country, Initial, Override string
+		MachineFormatOnly                                bool     `json:"machine_format_only"`
+		CheckCodes                                       []string `json:"check_codes"`
 	}
 	Expected json.RawMessage
 }
@@ -268,7 +268,7 @@ func renderIBANSnapshot(t *testing.T, f fixtureCase) any {
 			return fixtureResult(value, err)
 		}
 		return map[string]any{
-			"verify_with_arg": Verify(value.Machine()), "verify_machine_with_arg": VerifyStrict(value.Machine()),
+			"verify_with_arg": Verify(f.Input.Override), "verify_machine_with_arg": VerifyStrict(f.Input.Override),
 			"country_with_arg": value.CountryCode(), "checksum_with_arg": value.Checksum(),
 			"national_checksum_with_arg": value.NationalChecksum(),
 		}
@@ -375,5 +375,17 @@ func countryOperation(t *testing.T, c Country, f fixtureCase) any {
 	default:
 		t.Fatalf("unknown country operation %q", f.Op)
 		return nil
+	}
+}
+
+func TestOOFixtureUsesSuppliedVerificationArgument(t *testing.T) {
+	f := fixtureCase{Op: "oo_iban_override_args"}
+	f.Input.Initial = "BE68539007547034"
+	f.Input.Override = "BE68539007547035"
+	got := renderIBANSnapshot(t, f).(map[string]any)
+	if got["verify_with_arg"] != false || got["verify_machine_with_arg"] != false ||
+		got["country_with_arg"] != "BE" || got["checksum_with_arg"] != "68" ||
+		got["national_checksum_with_arg"] != "34" {
+		t.Fatalf("snapshot did not verify the supplied argument and extract from the initial value: %v", got)
 	}
 }

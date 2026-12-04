@@ -525,7 +525,7 @@ fails where the generated pair is `97`.
 - **`DJ`:** its registered layout has the same `5!n5!n11!n2!n` shape with a trailing pair, and the PHP
   package applies the RIB key to it. No public Djiboutian document stating the rule has been located.
   The rule for `DJ` is therefore the observed behaviour of the PHP package, consistent with its
-  registered layout; the Go doc comment says so and the decision record notes that no national
+  registered layout; the Go doc comment says so and the [decision record](decisions/0001-djibouti-rib.md) notes that no national
   authority was found. A maintainer who finds one replaces this note with the citation.
 - **Difference from PHP (scope).** PHP also runs this rule for formats that are not registered with SWIFT
   (Section 2.3); Go answers `ErrUnknownCountry` for them.
@@ -909,10 +909,10 @@ Options combine with AND.
 When Laravel for Go calls the rule (v0.2.0, `go.laravel.com/validation`, `validation/validation.go`:
 `checkOne` and `isBlank`):
 
-- Blankness is tested on the **submitted** value. An omitted field, a `null` field and a field whose
-  text is blank after trimming are blank. For a blank submitted value the rule is not called, unless
-  the target struct's field holds a non-blank default: then Laravel calls the rule exactly once with
-  that default value (as the bound Go value, marked present) in place of the submitted value.
+- Blankness is tested on the submitted value. An omitted or null field, or text that is blank after
+  trimming, skips this ordinary rule in `ValidateInto`, even when the target has a default.
+  With `DefaultsFromTarget` enabled, as in Laravel's `QueryInto` path, a blank input can instead
+  cause the rule to run with the target's nonblank default marked present.
 - Otherwise the rule is called with the field's value: the JSON value, or the bound Go value when the
   target struct field bound successfully.
 
