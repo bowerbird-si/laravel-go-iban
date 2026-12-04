@@ -1,6 +1,7 @@
 package iban
 
 import (
+	"bytes"
 	"database/sql/driver"
 	"encoding/json"
 )
@@ -33,6 +34,14 @@ func (i IBAN) MarshalJSON() ([]byte, error) { return json.Marshal(i.machine) }
 
 // UnmarshalJSON parses a JSON string or resets to zero on JSON null.
 func (i *IBAN) UnmarshalJSON(data []byte) error {
+	// An escape can take six wire bytes per decoded byte, plus the quotes.
+	data = bytes.Trim(data, " \t\n\r")
+	if len(data) > 6*MaxInputBytes+2 && data[0] == '"' {
+		return ErrInvalidLength
+	}
+	if len(data) == 0 || data[0] != '"' && !bytes.Equal(data, []byte("null")) {
+		return ErrInvalidFormat
+	}
 	var text string
 	if err := json.Unmarshal(data, &text); err != nil {
 		return ErrInvalidFormat

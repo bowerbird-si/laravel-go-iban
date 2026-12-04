@@ -1,5 +1,7 @@
 package iban
 
+import "strings"
+
 // IBAN holds a validated, comparable electronic IBAN, replacing the PHP IBAN wrapper.
 // For example, Parse("BE68 5390 0754 7034") produces a value whose String is "BE68539007547034".
 type IBAN struct{ machine string }
@@ -18,19 +20,30 @@ func Verify(s string) bool {
 
 // VerifyStrict reports whether an electronic IBAN passes ParseStrict.
 func VerifyStrict(s string) bool {
-	_, err := ParseStrict(s)
+	_, err := validatedMachine(s, true)
 	return err == nil
 }
 
 func parse(s string, strict bool) (IBAN, error) {
-	machine, _, err := structured(s, strict)
+	machine, err := validatedMachine(s, strict)
 	if err != nil {
 		return IBAN{}, err
 	}
-	if !validChecksum(machine) {
-		return IBAN{}, ErrInvalidChecksum
+	if strict {
+		machine = strings.Clone(machine)
 	}
 	return IBAN{machine}, nil
+}
+
+func validatedMachine(s string, strict bool) (string, error) {
+	machine, _, err := structured(s, strict)
+	if err != nil {
+		return "", err
+	}
+	if !validChecksum(machine) {
+		return "", ErrInvalidChecksum
+	}
+	return machine, nil
 }
 
 func structured(s string, strict bool) (string, Country, error) {

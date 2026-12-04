@@ -148,3 +148,23 @@ func TestIBANEncoding(t *testing.T) {
 		t.Errorf("SQL value = %v, %v", val, err)
 	}
 }
+
+func TestJSONInputLimit(t *testing.T) {
+	const machine = "BE68539007547034"
+	value, err := ParseStrict(machine)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, n := range []int{MaxInputBytes, 6 * MaxInputBytes} {
+		token := []byte(`"` + strings.Repeat(`\u0020`, n) + machine + `"`)
+		got := value
+		if err := json.Unmarshal(token, &got); !errors.Is(err, ErrInvalidLength) || got != value {
+			t.Fatalf("oversized JSON changed receiver or returned unexpected error: %v", err)
+		}
+	}
+	allowed := []byte(`"` + strings.Repeat(`\u0020`, MaxInputBytes-len(machine)) + machine + `"`)
+	var got IBAN
+	if err := json.Unmarshal(allowed, &got); err != nil || got != value {
+		t.Fatalf("valid escaped JSON failed: %v", err)
+	}
+}
