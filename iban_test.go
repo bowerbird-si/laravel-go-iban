@@ -155,7 +155,7 @@ func TestJSONInputLimit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, n := range []int{MaxInputBytes, 6 * MaxInputBytes} {
+	for _, n := range []int{MaxInputBytes - len(machine) + 1, MaxInputBytes} {
 		token := []byte(`"` + strings.Repeat(`\u0020`, n) + machine + `"`)
 		got := value
 		if err := json.Unmarshal(token, &got); !errors.Is(err, ErrInvalidLength) || got != value {
