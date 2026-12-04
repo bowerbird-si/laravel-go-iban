@@ -76,7 +76,8 @@ The [specification](design/SPEC.md#7-deliberate-differences-from-php) records th
 This package is an independent implementation of the behaviour of
 [globalcitizen/php-iban](https://github.com/globalcitizen/php-iban), which is licensed under LGPL-3.0-only. It was written from
 a prose specification, public standards and black-box parity fixtures. The Go implementer did not read
-the PHP source, tests or data. The parity fixtures record the public PHP API's output.
+the PHP source, tests or data. This package contains no code from it. The parity fixtures record the
+public PHP API's output.
 
 ## Installation and configuration
 
