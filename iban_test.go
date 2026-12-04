@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"unsafe"
 )
 
 func TestParsePreconditions(t *testing.T) {
@@ -196,5 +197,30 @@ func TestImmutableChecksumRepair(t *testing.T) {
 	}
 	if _, err := dutch.WithNationalChecksum(); !errors.Is(err, ErrNationalChecksumUnsupported) {
 		t.Errorf("unsupported national repair error = %v", err)
+	}
+}
+
+func TestOversizedJSONRejectsBeforeAllocating(t *testing.T) {
+	data := []byte(`"` + strings.Repeat(`\u0020`, MaxInputBytes+1) + `"`)
+	var value IBAN
+	var err error
+	allocations := testing.AllocsPerRun(25, func() {
+		err = value.UnmarshalJSON(data)
+	})
+	if !errors.Is(err, ErrInvalidLength) || allocations != 0 {
+		t.Fatalf("oversized JSON error = %v, allocations per rejection = %g", err, allocations)
+	}
+}
+
+func TestParseStrictDetachesInput(t *testing.T) {
+	const machine = "BE68539007547034"
+	buffer := strings.Repeat("x", 4096) + machine
+	input := buffer[len(buffer)-len(machine):]
+	value, err := ParseStrict(input)
+	if err != nil || value.Machine() != machine {
+		t.Fatalf("strict parse failed: %v", err)
+	}
+	if unsafe.StringData(value.Machine()) == unsafe.StringData(input) {
+		t.Fatal("strict parse retained the input buffer")
 	}
 }
