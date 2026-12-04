@@ -65,116 +65,41 @@ the two-session process for independent implementations in `.agents/skills/port-
 | ECBS EBS 204 / SIG203 V3.2 (public copy: `https://www.fisg.it/funzioni/php-iban/docs/ECBS%20standard%20implementation%20guidelines%20SIG203V3.2.pdf`) | European Committee for Banking Standards | European practice layered on ISO 13616. §5.1: only uppercase letters in the BBAN. §5.2: one fixed BBAN length per country. §5.4.1: paper format in groups of four characters separated by one blank. §5.4.2: a printed `IBAN:` tag is not part of the IBAN. |
 | ECBS TR201 V3.23 (`https://www.cnb.cz/export/sites/cnb/cs/platebni-styk/.galleries/iban/download/TR201.pdf`) | European Committee for Banking Standards | Register of European Account Numbers: national layouts and national check-digit rules (printed page numbers cited per rule in Section 4.5). |
 
-### 2.2 SWIFT IBAN Registry: structural data
+### 2.2 SWIFT IBAN Registry and structural data
 
-- **Source:** SWIFT IBAN Registry, **Release 103, dated 17 September 2026**, the current release at the
-  time of writing:
-  - landing page: `https://www.swift.com/standards/data-standards/iban-international-bank-account-number`
-  - document centre (TXT and PDF): `https://www.swift.com/standards/standards-resources`
-  - registration procedures: `https://www.swift.com/swift-resource/22851/download`
-- **Size:** Release 103 registers **89 national IBAN formats** (89 country prefixes).
-- **Access:** `www.swift.com` returned HTTP 403 to scripted clients and to a headless browser during spec
-  writing. A maintainer downloads *IBAN Registry (TXT)* in an ordinary browser and keeps the file outside
-  the repository.
-- **Terms of Use** (`https://www.swift.com/about-us/legal/online-services/swift-website-terms-use`),
-  the two clauses that matter. They were read from the archived copy of the April 2025 edition; an
-  independent reviewer found the same wording on the live page, dated October 2026. The live page also
-  points to separate terms for downloads, which a maintainer reads before the first download and records
-  in `design/decisions/`.
-  - *Copyright:* "This Website contains proprietary Materials of S.W.I.F.T. SC and/or of its affiliates
-    and/or their respective licensors. All rights are reserved. Swift grants the swift.com User, however,
-    a limited, personal, non-transferable and revocable right to view, download and make available the
-    Materials published on this Website within the swift.com User's own organisation as may be reasonably
-    necessary for the purpose for which it is supplied, unmodified or unaltered in any way."
-  - *Intellectual property:* "Any and all rights, including title, ownership rights, copyright, trademark,
-    patents, and any other intellectual property rights of whatever nature, in the Materials described in
-    this Website, including any associated processes or any derivative works, will remain the sole and
-    exclusive property of Swift and/or its affiliates and/or its licensors."
-- **Policy that follows from the terms:**
-  1. The raw TXT or PDF is **never committed**. Add its file name pattern to `.gitignore`.
-  2. Only individual format facts are generated into Go source, and only these: country prefix, country
-     name, domestic account number example, BBAN example, BBAN structure and length, IBAN structure and
-     length, bank and branch identifier positions, electronic example, effective date (the rows listed
-     below). Nothing else from the file is reproduced: no prose, no contact details, no layout.
-  3. Whether a generated table of these facts may be published under MIT is a judgement for a maintainer,
-     recorded in `design/decisions/`. The position this specification takes: the facts are the public
-     output of an ISO registration authority that publishes them for implementers (ISO 13616-2:2020),
-     and the raw Material is neither redistributed nor altered.
-  4. The Release 103 TXT SHA-256 could **not be verified** during spec writing (download blocked). The
-     first successful download fixes it: the maintainer records release label, download date and the
-     SHA-256 of the exact downloaded bytes in `scripts/registry-source.json`.
-- **Generator contract (`scripts/gen-registry`, run through `go generate`):**
-  - Inputs: the path of a local *IBAN Registry (TXT)* file and the repository's own
-    `scripts/registry-source.json` and `scripts/registry-meta.json` (Section 2.3).
-  - Checks the SHA-256 of the file against `registry-source.json` and stops on mismatch, unless
-    `--update-pin` is given for a deliberate registry upgrade (which also updates release label, date,
-    and the expected registered count).
-  - Layout of the TXT: a table whose first column names a data element and whose remaining columns hold
-    one registered country each; cells are tab-separated, fields may be quoted, line endings may be CRLF
-    or LF. The exact layout has not been inspected during spec writing; the labels below are those of
-    recent releases and the first run confirms them. The generator finds rows by the text of their first
-    cell and **stops** when an expected row is missing, when a label occurs twice, or when a row has a
-    different number of cells than the header, so a layout change never produces a silently wrong table.
-  - Rows it reads:
-    - `Name of country`
-    - `IBAN prefix country code (ISO 3166)`
-    - `Country code includes other countries/territories` — read only to check it names no separate
-      registered prefix (Section 2.3); not emitted
-    - `Domestic account number example`, `BBAN example`
-    - `BBAN structure`, `BBAN length`, `IBAN structure`, `IBAN length`
-    - `Bank identifier position within the BBAN`, `Branch identifier position within the BBAN`
-    - `IBAN electronic format example`
-    - `IBAN structure effective date`
-    - `SEPA country` — used only to list differences from EPC409-09; not emitted
-  - Rows it never reads into output: every contact, address, telephone and e-mail row.
-  - Cells:
-    - Position cells (`Bank identifier position within the BBAN`, `Branch identifier position within
-      the BBAN`):
-      - `N/A` or blank: not defined (`OffsetRange{Valid: false}`).
-      - Otherwise the cell must begin with one position (`1`) or one inclusive range (`1-3`),
-        optionally followed by free text once a `;`, `,` or `(` separates it. The position becomes
-        `Start = Stop = position - 1`; the range becomes `Start = first - 1`, `Stop = last - 1`.
-      - Any other content stops the generator. An override in `registry-meta.json` applies only to the
-        country and element it names, and only while two things hold: the registry cell is not a valid
-        position cell, and its text equals the `registryText` recorded with the override. A parseable
-        cell is never overridden, and a cell whose text changed stops the generator again. The override
-        carries `start`, `stop`, `registryText`, a `source`, and the decision record that accepted it.
-    - Date cells (`IBAN structure effective date`): a calendar date in a format the generator knows
-      is kept at the precision the registry gives, in ISO form — `YYYY-MM-DD`, `YYYY-MM` or `YYYY`.
-      The formats in use are recorded beside the pin at the first run. `N/A` or blank gives `""`. Any
-      other non-empty cell — an unrecognised word such as `TBD`, a date in an unknown format, or a
-      date that is not a valid calendar date — stops the generator; the maintainer then records the
-      format beside the pin.
-    - Examples lose internal blanks.
-    - Duplicate prefixes and rows that fail a check below stop the generator.
-  - Checks for every entry:
-    - `IBANLength == BBANLength + 4` and `5 <= IBANLength <= 34`.
-    - The two structure rows agree with their lengths and with each other: the element lengths of
-      `BBAN structure` sum to `BBAN length`. The `IBAN structure` cell starts with a header of one or
-      two elements — either `2!a2!n`, or the country's own two-letter prefix followed by `2!n`, as
-      recent releases print it (`BE2!n3!n7!n2!n`) — and continues with exactly the elements of
-      `BBAN structure`, in the same split; its total length is `IBAN length`. A header with another
-      country's letters, or a different element split (say `4!n12!n` against `4!n3!n9!n`), stops the
-      generator even when the lengths agree, because the regular-expression strings of Section 4.7
-      follow the split.
-    - Every defined offset range satisfies `0 <= Start <= Stop < BBANLength`.
-    - The electronic example passes strict validation against this entry — its prefix, this entry's
-      `IBANLength` and layout, and check digits in `02`–`98` — so a valid example that landed in the
-      wrong column fails.
-    - The registered count equals the pinned count.
-  - The notation the generator emits, with blanks removed in both: `BBANFormatSWIFT` is the registry's
-    `BBAN structure` (`3!n7!n2!n`); `IBANFormatSWIFT` is the registry's `IBAN structure` with a `2!a`
-    header replaced by the prefix, so that either header form prints the same way
-    (`BE2!n3!n7!n2!n`). Elements stay as the registry splits them. PHP keeps blanks in a few entries;
-    Go never does.
-  - Output: one generated Go file, entries sorted by prefix, byte-identical on repeat runs, with a header
-    comment naming the generator, the registry release, the pinned SHA-256, and the metadata sources.
-  - The maintainer download step is documented in `CONTRIBUTING.md`.
+The [country table](countries.md) and its [machine-readable facts](countries.json) specify all 89
+prefixes in the [SWIFT IBAN Registry Release 103 PDF](https://www.swift.com/sites/default/files/files/iban-registry_4.pdf)
+(September 2026). Each row cites its page. The files record the IBAN length, BBAN structure, bank and
+branch offsets, and the derived account slice used by the port. The BBAN length is the IBAN length
+minus four. The notation uses fixed lengths (`!`) and character classes (`n` for digits, `a` for uppercase
+letters, `c` for alphanumeric characters, and `e` for a blank). Preserve the published field boundaries
+even when adjacent fields have the same class. The electronic validator uses ASCII.
+
+Use `countries.json` as the structural input for deterministic registry generation. Validate the prefix
+count, unique prefixes, lengths, and BBAN ranges before emitting the sorted registry. Include the
+Release 103 PDF and the supplemental metadata sources in the generator's provenance.
+
+The Release 103 TXT SHA-256 is **to be pinned by a maintainer after a browser download**. Record the
+release, download date, and digest of the exact downloaded bytes. Use the TXT to cross-check the
+structural facts once it is pinned. The structural table and its use by implementers are independent of
+that download. Keep both raw SWIFT files outside Git.
+
+The ports follow Release 103 when it differs from PHP. The strict fixtures record that PHP rejects a
+letter in the Brazilian bank identifier, a digit in Brazilian BBAN position 24, and a letter at the start
+of the Qatari account slice. Release 103 allows each. PHP accepts a digit in the Salvadoran bank
+identifier, where Release 103 requires letters.
+
+The Go generator emits sorted entries and derives `BBANLength`, `BBANFormatSWIFT` and
+`IBANFormatSWIFT` from the checked-in structural facts. The IBAN notation prepends the country
+prefix and `2!n` to the BBAN notation. Convert the published one-based ranges to the zero-based
+inclusive `OffsetRange` representation. Use Section 2.3 for supplemental metadata. When the TXT
+cross-check is available, compare the structural fields by prefix and stop on mismatches in lengths,
+element boundaries, or ranges. Examples and effective dates may be supplied by separately cited primary
+sources. Keep the date precision the source gives and validate electronic examples against the entry.
 
 ### 2.3 Registry scope and metadata sources (locked)
 
-**Supported country set:** the prefixes registered in SWIFT IBAN Registry Release 103 at the pinned
-source — **89 prefixes** — each with `SWIFTOfficial() == true`. The set changes only through a decision
+**Supported country set:** the prefixes in the Release 103 country table — **89 prefixes** — each with `SWIFTOfficial() == true`. The set changes only through a decision
 record and a regenerated table: a newer registry release, or a format added with a recorded public
 primary source (its central bank or banking association). No format outside SWIFT's registry is
 supported at this revision. The first two characters select a country. Any bank identifier is a
@@ -510,6 +435,14 @@ it (`ErrInvalidLength`, `ErrUnknownCountry`, `ErrInvalidFormat`, `ErrInvalidStru
 | `iban.national_checksum.find` — `FindNationalChecksum(s string) (string, error)` | the digits | the digits | `ErrNationalChecksumUnsupported` | `ErrNationalChecksumUnsupported` | `ErrInvalidNationalChecksum` |
 | `iban.national_checksum.set` — `SetNationalChecksum(s string) (string, error)` | the repaired IBAN | the repaired IBAN | `ErrNationalChecksumUnsupported` | `ErrNationalChecksumUnsupported` | `ErrInvalidNationalChecksum` |
 
+The raw national operations use the country and BBAN. A wrong international MOD-97 pair leaves
+the national check result unchanged. With `BE69539007547034`, PHP's full IBAN verification returns
+`false`, its national verification returns `true`, and its national finder returns the key `34` (an
+integer in PHP). Its national setter returns `BE68539007547034`, which repairs the international
+pair even though the national key was already correct. With `BE69539007547035`, national verification
+returns `false` and the setter repairs both pairs to the same result. See the
+`natcheck-be-bad-international-checksum-*` and `natcheck-be-bad-both-checksums-*` fixtures.
+
 Successful calls add `nil`; the table gives the other result. `SetNationalChecksum` writes the computed
 digits into the BBAN and then recomputes the IBAN check digits, so its result passes `ParseStrict`. The
 zero `IBAN` answers `NationalChecksumUnsupported`.
@@ -574,7 +507,12 @@ table below; even positions take the index itself.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Odd value | 20 | 11 | 3 | 6 | 8 | 12 | 14 | 16 | 10 | 22 | 25 | 24 | 23 |
 
-The sum modulo 26 selects `A`–`Z`. Reference IBANs from TR201 pp. 84–85, all with their CIN:
+The sum modulo 26 selects `A`–`Z`.
+The synthetic `natcheck-it-cin-*` cases distinguish the two position mappings. With otherwise zero
+coordinates, `ZA` at the start of the account gives CIN `H`, and `AZ` gives `K`. Replacing a single
+`0` with `A` at either parity leaves the all-zero CIN `L` unchanged.
+
+Reference IBANs from TR201 pp. 84–85, all with their CIN:
 
 | Reference | Sum | CIN |
 | --- | --- | --- |
@@ -1009,6 +947,12 @@ Layout under `testdata/conformance/`:
   "group": "...", "cases": [ { "id", "ability", "op", "input", "expected", "notes"? } ] }`. `op`
   names the PHP entry point that was called, `expected` is its return value as JSON, and `notes` may
   record a PHP defect the case shows.
+- The `verify-release-103-*` cases include a synthetic structural and MOD-97 positive, a short
+  input, and a character-class violation for each of the 89 prefixes. Their BBANs were constructed
+  from the Release 103 facts. The length negatives and the alphanumeric class mutations have a
+  freshly computed international pair, so the structural failure can be checked independently.
+  For Moldova, where every BBAN position is alphanumeric, the class case uses punctuation.
+  The fixtures record PHP's results, including the Release 103 differences in Section 2.2.
 - `country.json` holds a representative set of queries: registered countries, the territorial aliases
   and unregistered formats of Section 2.3, and unknown codes. Its `country-list-summary` case holds
   `{ "count": <n>, "present": { "<code>": true or false, ... } }`.
@@ -1085,11 +1029,10 @@ gives every rendering.
 | --- | --- | --- | --- |
 | 2026-12-04 | Spec writer | Go port session | Read `globalcitizen/php-iban` `v5.03b` source, tests and data to record its observable behaviour; removed the local checkout. Scaffolded this repository without implementation code. Wrote this specification from that behaviour and the public standards cited above, including the confusion table of Section 4.6, which was written from the stated principle and not transcribed. Had the specification reviewed five times by an independent reviewer and folded the findings in. |
 | 2026-12-04 | Spec handover | Shared fixture-owner session | Clarified the validation and error contract and documented how to compare the additional synthetic cases. |
+| 2026-12-04 | Spec handover | Shared fixture owner | Mirrored the Release 103 structural facts, CIN cases and raw national-operation findings. |
 | — | Implementer | — | Not started. Has not read the PHP source. |
 
-A maintainer must confirm the 89-prefix Release 103 scope after downloading and pinning the TXT,
-the rule to publish structural facts only and keep the raw registry out of Git, and the
-independently authored visual-confusion table based on the principle in Section 4.6.
+The Release 103 TXT digest awaits the maintainer's browser download.
 
 **For the implementer, once the fixtures confirm them:** the Belgian rule, the Norwegian rule and the
 MOD 97-10 pair computation of `globalcitizen/php-iban` `v5.03b` each fail a case that the public

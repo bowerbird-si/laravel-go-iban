@@ -12,8 +12,8 @@ url = "https://github.com/globalcitizen/php-iban"
 [fixtures]
 # The fixtures come from their owner, another port of the same package. `scripts/kit parity sync`
 # copies them into `path` and copies the owner's count here; the owner's ability ids are shared.
-count = 257
-source = "github.com/bowerbird-si/laravel-rust-iban@37a29aec537f2be23aa2e20f967634a5b9c5a401:conformance/fixtures"
+count = 538
+source = "github.com/bowerbird-si/laravel-rust-iban@b76d1501e2ab1cc6d1f79a8e2d0d12ba873a61da:conformance/fixtures"
 path = "testdata/conformance"
 
 [parity]
