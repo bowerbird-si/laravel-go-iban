@@ -2,7 +2,7 @@
 
 IBAN validation, formatting, parsing, national checksums and country registry for Go and Laravel for Go.
 
-This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/b0284103d4f93caa37496f8a7d15c661ce306bcf/STANDARDS.md)
+This package follows the bowerbird-si [package standards](https://github.com/bowerbird-si/package-kit/blob/1f7f588764c914e6abf4422ffcd0aca848cf0b9d/STANDARDS.md)
 at the kit commit pinned in `kit.toml`. The skills in `.agents/skills/` teach the workflows; read the
 matching one before you start:
 
@@ -26,8 +26,10 @@ matching one before you start:
 - Every public item has a doc comment naming the PHP equivalent, with an example.
 - PHP is the oracle. The fixtures belong to the port named in `parity.toml` `[fixtures] source`: copy them
   with `scripts/kit parity sync`, never edit them, and keep the owner's ability ids.
-- Implement from behaviour. globalcitizen/php-iban is LGPL-3.0-only-licensed and may be ported with the
-  notice in `NOTICE`; never port from php-src.
+- This is an independent implementation: globalcitizen/php-iban is LGPL-3.0-only-licensed. Implementers never
+  read or translate its source or tests; work from `design/SPEC.md`, the public specifications, its
+  documentation and the fixtures. See "Independent implementations" in the `port-package` skill. Never port
+  from php-src.
 - Vendored skills in `.agents/skills/` are never edited here; `kit upgrade` replaces them.
 - No telemetry, no network calls the package's purpose doesn't need.
 - Maintainers' commits and pull requests carry no AI attribution: no `Co-Authored-By:` trailer naming an AI
