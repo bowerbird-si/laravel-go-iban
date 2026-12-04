@@ -177,7 +177,8 @@ the two-session process for independent implementations in `.agents/skills/port-
 source — **89 prefixes** — each with `SWIFTOfficial() == true`. The set changes only through a decision
 record and a regenerated table: a newer registry release, or a format added with a recorded public
 primary source (its central bank or banking association). No format outside SWIFT's registry is
-supported at this revision.
+supported at this revision. The first two characters select a country. Any bank identifier is a
+field in that country's BBAN layout and does not change the country or length rules.
 
 What Release 103 leaves out, and why:
 
@@ -432,7 +433,9 @@ in this order, and the first failure is the result:
 passes the form and length checks and fails with `ErrUnknownCountry` (country `IB`). A tag followed by
 a blank or a colon fails earlier, in step 2, with `ErrInvalidFormat`. Tests pin both.
 
-The returned `IBAN` always holds the upper-case electronic form.
+The returned `IBAN` always holds the upper-case electronic form. Synthetic PHP cases whose IDs end
+in `with-valid-mod97` exercise registration, country-specific length and structure independently of
+checksum failure.
 
 **Strict mode and lower-case letters (diverged).** ISO 13616-1:2020 §5 admits lower-case letters in the
 BBAN; ECBS EBS 204 / SIG203 §5.1 admits upper-case letters only. PHP's strict mode follows ISO for `c`
@@ -888,15 +891,17 @@ error. A form should therefore declare the field as `string`, apply the rule of 
 
 Sentinel errors, matched with `errors.Is`:
 
-| Error | Returned when |
-| --- | --- |
-| `ErrInvalidFormat` | a byte is not allowed where strict mode or the input contract requires `A`–`Z`, `0`–`9` or digits only |
-| `ErrInvalidLength` | input over `MaxInputBytes`; normalized length outside 5–34; a length other than the registered one; fewer than six characters for obfuscation |
-| `ErrUnknownCountry` | the prefix is not registered |
-| `ErrInvalidStructure` | the BBAN does not follow the registered layout |
-| `ErrInvalidChecksum` | the check digits are outside `02`–`98` or fail MOD 97-10 |
-| `ErrInvalidNationalChecksum` | `FindNationalChecksum` or `SetNationalChecksum` on input that has no national check digit |
-| `ErrNationalChecksumUnsupported` | Section 4.5: no rule, rule not applicable, or verification only |
+| Error | Returned when | Message |
+| --- | --- | --- |
+| `ErrInvalidFormat` | a byte is outside the operation's permitted alphabet | `invalid IBAN input format` |
+| `ErrInvalidLength` | input over `MaxInputBytes`, normalized length outside 5–34, a length other than the registered one, or fewer than six characters for obfuscation | `invalid IBAN input length` |
+| `ErrUnknownCountry` | the prefix is not registered | `unsupported IBAN country` |
+| `ErrInvalidStructure` | the check digit field contains a non-digit or the BBAN fails the registered layout | `invalid IBAN structure` |
+| `ErrInvalidChecksum` | the check digits are outside `02`–`98` or fail MOD 97-10 | `invalid IBAN check digits` |
+| `ErrInvalidNationalChecksum` | `FindNationalChecksum` or `SetNationalChecksum` cannot compute national check digits for an input governed by an applicable rule | `invalid IBAN national check digits` |
+| `ErrNationalChecksumUnsupported` | Section 4.5: no rule, rule not applicable, or verification only | `IBAN national check digits are unsupported` |
+
+Error messages omit the submitted IBAN and BBAN.
 
 ### 5.4 Laravel for Go
 
@@ -1015,7 +1020,8 @@ gives every rendering.
 | Go result | Rendered as |
 | --- | --- |
 | `bool` | JSON `true` or `false` |
-| `string` — electronic form, components, human and obfuscated text, SWIFT notation, regular-expression strings, names, URLs, currency codes, ccTLDs, `Membership` text | the same JSON string |
+| `string` — electronic form, components, human and obfuscated text, SWIFT notation, names, URLs, currency codes, ccTLDs, `Membership` text | the same JSON string |
+| Pattern and example queries in `country.json` | a boolean for whether the pattern matches the synthetic input, a boolean for domestic example presence, the BBAN example's byte length as a JSON number, or a boolean for strict validity of the electronic example |
 | `BBANLength()`, `IBANLength()` | a JSON string of the decimal number (`"12"`) |
 | `OffsetRange` | a valid range: `{"start": "<Start>", "stop": "<Stop>"}` as strings of digits; `Valid: false`: `{"start": "", "stop": ""}` |
 | `SWIFTOfficial()`, `SEPA()` | `"1"` for `true`, `"0"` for `false` |
@@ -1078,7 +1084,12 @@ gives every rendering.
 | Date (UTC) | Role | Session | What happened |
 | --- | --- | --- | --- |
 | 2026-12-04 | Spec writer | Go port session | Read `globalcitizen/php-iban` `v5.03b` source, tests and data to record its observable behaviour; removed the local checkout. Scaffolded this repository without implementation code. Wrote this specification from that behaviour and the public standards cited above, including the confusion table of Section 4.6, which was written from the stated principle and not transcribed. Had the specification reviewed five times by an independent reviewer and folded the findings in. |
+| 2026-12-04 | Spec handover | Shared fixture-owner session | Clarified the validation and error contract and documented how to compare the additional synthetic cases. |
 | — | Implementer | — | Not started. Has not read the PHP source. |
+
+A maintainer must confirm the 89-prefix Release 103 scope after downloading and pinning the TXT,
+the rule to publish structural facts only and keep the raw registry out of Git, and the
+independently authored visual-confusion table based on the principle in Section 4.6.
 
 **For the implementer, once the fixtures confirm them:** the Belgian rule, the Norwegian rule and the
 MOD 97-10 pair computation of `globalcitizen/php-iban` `v5.03b` each fail a case that the public
