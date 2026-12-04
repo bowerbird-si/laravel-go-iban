@@ -168,3 +168,33 @@ func TestJSONInputLimit(t *testing.T) {
 		t.Fatalf("valid escaped JSON failed: %v", err)
 	}
 }
+
+func TestImmutableChecksumRepair(t *testing.T) {
+	value, err := ParseStrict("BE46000123456700")
+	if err != nil {
+		t.Fatal(err)
+	}
+	same, err := value.WithChecksum()
+	if err != nil || same != value {
+		t.Fatalf("recomputing valid digits changed the value: %v", err)
+	}
+	fixed, err := value.WithNationalChecksum()
+	if err != nil || fixed == value || value.Machine() != "BE46000123456700" ||
+		!VerifyStrict(fixed.Machine()) || fixed.VerifyNationalChecksum() != NationalChecksumValid {
+		t.Fatalf("repair failed or changed the original: %v", err)
+	}
+	var zero IBAN
+	if _, err := zero.WithChecksum(); !errors.Is(err, ErrInvalidLength) {
+		t.Errorf("zero international repair error = %v", err)
+	}
+	if _, err := zero.WithNationalChecksum(); !errors.Is(err, ErrInvalidLength) {
+		t.Errorf("zero national repair error = %v", err)
+	}
+	dutch, err := ParseStrict("NL91ABNA0417164300")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := dutch.WithNationalChecksum(); !errors.Is(err, ErrNationalChecksumUnsupported) {
+		t.Errorf("unsupported national repair error = %v", err)
+	}
+}

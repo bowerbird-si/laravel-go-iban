@@ -2,7 +2,6 @@ package laraveliban
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http/httptest"
 	"strings"
@@ -111,17 +110,23 @@ func TestLaravelBoundIBANAndFormBinding(t *testing.T) {
 	if err != nil || len(failures) != 1 {
 		t.Fatalf("Dutch bound IBAN passed Belgian filter: %v, %v", failures, err)
 	}
-	bad := []byte(`{"account":"BE68539007547035"}`)
-	if err := json.Unmarshal(bad, &bound); !errors.Is(err, iban.ErrInvalidChecksum) {
-		t.Fatalf("typed field binding error = %v", err)
+	newRequest := func() *web.Request {
+		req := httptest.NewRequest("POST", "/", strings.NewReader(`{"account":"BE68539007547035"}`))
+		req.Header.Set("Content-Type", "application/json")
+		return web.NewRequest(req)
 	}
+	typedRule := &recordingRule{rule: filter}
+	err = newRequest().ValidateInto(&bound, rule.Field(&bound.Account, typedRule))
+	if err == nil || len(typedRule.fields) != 0 {
+		t.Fatalf("typed field should fail binding before the rule: %v", err)
+	}
+
 	var form ibanForm
-	if err := json.Unmarshal(bad, &form); err != nil {
-		t.Fatal(err)
-	}
-	failures, err = validation.Validate(context.Background(), &form, rule.Field(&form.Account, rule.Required, filter))
-	if err != nil || len(failures) != 1 {
-		t.Fatalf("string field should fail validation: %v, %v", failures, err)
+	stringRule := &recordingRule{rule: filter}
+	err = newRequest().ValidateInto(&form, rule.Field(&form.Account, rule.Required, stringRule))
+	var inputErr *web.InputError
+	if !errors.As(err, &inputErr) || len(stringRule.fields) != 1 {
+		t.Fatalf("string field should reach the IBAN rule: %v", err)
 	}
 }
 

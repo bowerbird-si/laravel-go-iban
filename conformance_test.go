@@ -27,6 +27,7 @@ type fixtureCase struct {
 
 type fixtureOverride struct {
 	Reason   string
+	SpecRow  string `json:"spec_row"`
 	Expected json.RawMessage
 }
 
@@ -55,6 +56,15 @@ func TestConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	countLine := regexp.MustCompile(`(?m)^count = (\d+)$`).FindSubmatch(matrix)
+	if countLine == nil || string(countLine[1]) != strconv.Itoa(manifest.Total) {
+		t.Fatal("fixture manifest count differs from parity.toml")
+	}
+	for _, group := range []string{"checksum", "country", "format", "mistranscriptions", "national_checksum", "oo", "parts", "verify"} {
+		if manifest.Files[group+".json"] <= 0 {
+			t.Errorf("missing required fixture group %q", group)
+		}
+	}
 	abilities := make(map[string]bool)
 	for _, match := range regexp.MustCompile(`(?m)^id = "([^"]+)"$`).FindAllStringSubmatch(string(matrix), -1) {
 		abilities[match[1]] = true
@@ -62,6 +72,18 @@ func TestConformance(t *testing.T) {
 
 	overrides := make(map[string]fixtureOverride)
 	readFixtureJSON(t, "testdata/go-overrides.json", &overrides)
+	spec, err := os.ReadFile("design/SPEC.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, differences, _ := strings.Cut(string(spec), "\n## 7. Deliberate Differences from PHP")
+	differences, _, _ = strings.Cut(differences, "\n## 8.")
+	for id, override := range overrides {
+		if override.SpecRow == "" || strings.Count(differences, override.SpecRow) != 1 {
+			t.Errorf("override %q must reference a unique row in spec section 7", id)
+		}
+	}
+
 	seen := make(map[string]bool)
 	for file, count := range manifest.Files {
 		var group struct {
@@ -290,12 +312,19 @@ func flagString(value bool) string {
 func renderCountryFixture(t *testing.T, f fixtureCase) any {
 	t.Helper()
 	c, found := LookupCountry(f.Input.Country)
+	if !found && f.Op == "oo_country_snapshot" {
+		return map[string]bool{"found": false}
+	}
+	// Dispatch first so an unsupported prefix cannot hide an unknown operation.
+	value := countryOperation(t, c, f)
 	if !found {
-		if f.Op == "oo_country_snapshot" {
-			return map[string]bool{"found": false}
-		}
 		return false
 	}
+	return value
+}
+
+func countryOperation(t *testing.T, c Country, f fixtureCase) any {
+	t.Helper()
 	switch f.Op {
 	case "iban_country_get_country_name":
 		return c.Name()

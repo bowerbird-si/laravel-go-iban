@@ -3,90 +3,134 @@
     "expected": {
       "error": "ErrInvalidLength"
     },
-    "reason": "Checksum generation requires at least five electronic characters."
+    "reason": "Checksum generation requires at least five electronic characters.",
+    "spec_row": "answers for strings under five characters"
   },
   "checksum-set-empty": {
     "expected": {
       "error": "ErrInvalidLength"
     },
-    "reason": "Checksum generation requires at least five electronic characters."
+    "reason": "Checksum generation requires at least five electronic characters.",
+    "spec_row": "answers for strings under five characters"
   },
   "checksum-verify-be-00-noncanonical": {
     "expected": false,
-    "reason": "The check digits must be in the canonical ISO range 02–98."
+    "reason": "The check digits must be in the canonical ISO range 02–98.",
+    "spec_row": "accepts check digits `00`, `01`, `99`"
   },
   "checksum-verify-be-01-noncanonical": {
     "expected": false,
-    "reason": "The check digits must be in the canonical ISO range 02–98."
+    "reason": "The check digits must be in the canonical ISO range 02–98.",
+    "spec_row": "accepts check digits `00`, `01`, `99`"
   },
   "checksum-verify-be-99-noncanonical": {
     "expected": false,
-    "reason": "The check digits must be in the canonical ISO range 02–98."
+    "reason": "The check digits must be in the canonical ISO range 02–98.",
+    "spec_row": "accepts check digits `00`, `01`, `99`"
   },
   "format-human-unclean-dashes-php-quirk": {
     "expected": "BE68 5390",
-    "reason": "Paper formatting normalizes text before grouping."
+    "reason": "Paper formatting normalizes text before grouping.",
+    "spec_row": "groups without normalizing"
   },
   "format-obfuscated-2-chars-php-defect": {
     "expected": {
       "error": "ErrInvalidLength"
     },
-    "reason": "Obfuscation requires at least six electronic characters."
+    "reason": "Obfuscation requires at least six electronic characters.",
+    "spec_row": "repeats characters for one to five characters"
   },
   "format-obfuscated-4-chars-php-defect": {
     "expected": {
       "error": "ErrInvalidLength"
     },
-    "reason": "Obfuscation requires at least six electronic characters."
+    "reason": "Obfuscation requires at least six electronic characters.",
+    "spec_row": "repeats characters for one to five characters"
   },
   "mistranscription-too-long-php-sentinel": {
     "expected": [],
-    "reason": "Out-of-range input produces no suggestions."
+    "reason": "Out-of-range input produces no suggestions.",
+    "spec_row": "its own confusion table"
   },
   "mistranscription-too-short-php-sentinel": {
     "expected": [],
-    "reason": "Out-of-range input produces no suggestions."
+    "reason": "Out-of-range input produces no suggestions.",
+    "spec_row": "its own confusion table"
   },
   "natcheck-be-rem0-find-php-defect": {
     "expected": 97,
-    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits."
+    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits.",
+    "spec_row": "one digit written for"
   },
   "natcheck-be-rem0-set-php-defect": {
     "expected": "BE54000000009797",
-    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits."
+    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits.",
+    "spec_row": "one digit written for"
   },
   "natcheck-be-rem0-verify-php-defect": {
     "expected": true,
-    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits."
+    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits.",
+    "spec_row": "one digit written for"
   },
   "natcheck-be-single-digit-find-php-defect": {
     "expected": "05",
-    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits."
+    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits.",
+    "spec_row": "one digit written for"
   },
   "natcheck-be-single-digit-set-php-defect": {
     "expected": "BE96000000000505",
-    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits."
+    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits.",
+    "spec_row": "one digit written for"
   },
   "natcheck-find-wrong-length-be": {
     "expected": {
       "error": "ErrInvalidLength"
     },
-    "reason": "National check helpers validate input length."
+    "reason": "National check helpers validate input length.",
+    "spec_row": "for a wrong length, an unknown country or malformed input"
+  },
+  "natcheck-nl-11proof-find-unsupported": {
+    "expected": {
+      "error": "ErrNationalChecksumUnsupported"
+    },
+    "reason": "The Dutch eleven-test verifies only.",
+    "spec_row": "exempts every `INGB`"
+  },
+  "natcheck-nl-tr201-ingb-passes-11test-skipped": {
+    "expected": true,
+    "reason": "Dutch accounts with more than seven significant digits run the eleven-test regardless of bank code.",
+    "spec_row": "exempts every `INGB`"
+  },
+  "natcheck-nl-tr201-pstb-000-prefix-php-gap": {
+    "expected": "",
+    "reason": "Dutch accounts with seven or fewer significant digits are unsupported.",
+    "spec_row": "exempts every `INGB`"
+  },
+  "oo-country-unknown-snapshot": {
+    "expected": {
+      "found": false
+    },
+    "reason": "Country lookup returns the zero value and false for unknown prefixes.",
+    "spec_row": "mutable objects; unused arguments"
   },
   "verify-be-check-digits-00-noncanonical": {
     "expected": false,
-    "reason": "The check digits must be in the canonical ISO range 02–98."
+    "reason": "The check digits must be in the canonical ISO range 02–98.",
+    "spec_row": "accepts check digits `00`, `01`, `99`"
   },
   "verify-be-check-digits-01-noncanonical": {
     "expected": false,
-    "reason": "The check digits must be in the canonical ISO range 02–98."
+    "reason": "The check digits must be in the canonical ISO range 02–98.",
+    "spec_row": "accepts check digits `00`, `01`, `99`"
   },
   "verify-be-check-digits-99-noncanonical": {
     "expected": false,
-    "reason": "The check digits must be in the canonical ISO range 02–98."
+    "reason": "The check digits must be in the canonical ISO range 02–98.",
+    "spec_row": "accepts check digits `00`, `01`, `99`"
   },
   "verify-be-padded-over-1024-bytes": {
     "expected": false,
-    "reason": "Validation applies the raw input limit before normalization."
+    "reason": "Validation applies the raw input limit before normalization.",
+    "spec_row": "no limit on input length"
   }
 }
