@@ -1,9 +1,12 @@
-# Apply the observed RIB check to Djibouti
+# Apply the specified RIB check to Djibouti
 
-The shared black-box fixtures show that globalcitizen/php-iban v5.03b applies the RIB calculation to
-Djibouti. Its registered layout has a trailing two-digit national key and is compatible with that
-calculation. The spec review found no publication from a Djiboutian authority confirming the rule.
+The independent specification records the spec writer's observation that globalcitizen/php-iban v5.03b
+applies a RIB calculation to Djibouti. Djibouti's registered layout has a trailing two-digit national
+key and is compatible with that calculation. The shared Djibouti fixtures check international
+validation only. They provide no national-checksum comparison. The spec review located no publication
+from a Djiboutian authority confirming the rule.
 
-The port follows the observed behavior for the optional national checksum operations. International
-IBAN validation uses the registered layout and international MOD 97-10 digits independently. Update
-this record and the applicable fixtures if a Djiboutian authority publishes or confirms the rule.
+The optional national operations implement the calculation and worked example in section 4.5 of the
+spec. The Go tests verify that example. International validation independently checks the registered
+structure and international MOD 97-10 digits. A published statement from the national authority or a
+black-box national result would provide additional evidence for this decision.
