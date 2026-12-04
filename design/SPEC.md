@@ -144,13 +144,18 @@ citations into the header of the generated file.
 
 ### v0.1.0 registry fields
 
-The first release needs the 89 prefixes, their English display names, their BBAN patterns and IBAN
-lengths, the bank and branch ranges, the derived account ranges, and the national checksum ranges
-documented in the parts and national-check sections. Use the Release 103 country pages for the display
-names and the checked-in table for the structural fields. Derive BBAN length, IBAN notation, both
-pattern getters and the SWIFT registration flag from this structural data. For SEPA use EPC409-09
-v8.0. For the EU validation flag and getter use the official EU member list. The source release in the
-generator header identifies the dataset.
+The first release uses the checked-in [country facts](countries.json) for all 89 prefixes. Their BBAN
+structures, lengths and bank and branch ranges come from Release 103. Use the documented national
+checksum ranges and derive the account slice, BBAN length, IBAN notation, pattern getters and SWIFT
+registration flag from the structural data.
+
+- `name` uses the default English territory label in [Unicode CLDR 49.0.0](https://github.com/unicode-org/cldr-json/blob/a4b67247b446fd51b475991017a2481911210c60/cldr-json/cldr-localenames-full/main/en/territories.json).
+- `is_sepa` follows the IBAN column of [EPC409-09 v8.0, §5](https://www.europeanpaymentscouncil.eu/sites/default/files/kb/file/2025-12/EPC409-09%20EPC%20List%20of%20SEPA%20Scheme%20Countries%20v8.0.pdf), issued 24 December 2025.
+- `is_eu_member` follows the [European Union's official list of member states](https://european-union.europa.eu/principles-countries-history/eu-countries_en).
+
+The generator consumes these three fields directly from the checked-in facts. Its source header
+records their provenance. The [difference audit](differences.json) records the result of comparing each
+membership flag with PHP for all 89 prefixes.
 
 | Decision | Country getter abilities (prefix `iban.country.`) |
 | --- | --- |
@@ -589,7 +594,8 @@ the non-canonical pairs `00`, `01` and `99` in the corresponding cases; it is no
 - **Canonical digits (diverged).** Verification compares the two digits with the generated pair, so a
   non-canonical `00` or `01` fails. Where the canonical pair is `97` or `98` PHP generates `00` or `01`
   (for `PT50000000000000000009798` its rule yields `01`; for `PT50000000000000000006597`, `00`).
-- **Serbia and Slovenia (diverged).** TR201 p. 128 and p. 134 state that the MOD 97-10 check applies to
+- **Serbia and Slovenia (diverged).** The synthetic Slovenian case `SI56010001234567874` has the registered length and passes both checksum calculations. PHP skips its national check because the registered bank identifier starts with `01`.
+  TR201 p. 128 and p. 134 state that the MOD 97-10 check applies to
   the whole account number for every institution. Three accounts published by the authorities agree,
   each `1` modulo 97: the TR201 p. 128 example `CS73 9080 0000 0002 0501 70`, which the page
   says becomes `RS35908000000002050170` for issued IBANs; `908-10501-97`, an account in the National
@@ -767,7 +773,7 @@ fixtures show PHP's answers and the Go tests state the expected Go answer per ca
 | Ability | Accessor | Type and meaning |
 | --- | --- | --- |
 | — | `Code() string` | Registered prefix, upper-case |
-| `iban.country.name` | `Name() string` | Country name from the registry |
+| `iban.country.name` | `Name() string` | English display name from the checked-in CLDR data |
 | `iban.country.domestic_example` | `DomesticExample() string` | From the registry; `""` when absent |
 | `iban.country.bban_example` | `BBANExample() string` | From the registry; `""` when absent |
 | `iban.country.bban_format_swift` | `BBANFormatSWIFT() string` | e.g. `3!n7!n2!n` |
@@ -994,6 +1000,9 @@ Layout under `testdata/conformance/`:
 - `country.json` holds a representative set of queries: registered countries, the territorial aliases
   and unregistered formats of Section 2.3, and unknown codes. Its `country-list-summary` case holds
   `{ "count": <n>, "present": { "<code>": true or false, ... } }`.
+
+The national checksum cases use the registered IBAN lengths, with the deliberate short-input case
+`natcheck-find-wrong-length-be`. Cases outside Release 103 use the lengths recognized by PHP.
 
 **Comparison representation.** `expected` is the PHP return value as JSON, so the runner renders the
 Go result in that shape before it compares. PHP returns several facts as strings of digits; the table
