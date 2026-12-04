@@ -1,0 +1,24 @@
+# The PHP parity contract for this port. Format: the kit's parity/README.md.
+# Validate with `scripts/kit parity validate`; the README's parity table is generated from it.
+schema = 1
+
+[upstream]
+package = "globalcitizen/php-iban"
+version = "v5.03b"
+commit = "9f4538ec90777770b12844ba2d12b99ff649263d"     # the full commit SHA of that release
+license = "LGPL-3.0-only"
+url = "https://github.com/globalcitizen/php-iban"
+
+[fixtures]
+# The fixtures come from their owner, another port of the same package. `scripts/kit parity sync`
+# copies them into `path` and copies the owner's count here; the owner's ability ids are shared.
+count = 0
+source = "github.com/bowerbird-si/laravel-rust-iban@0000000000000000000000000000000000000000:conformance/fixtures"
+path = "testdata/conformance"
+
+[parity]
+level = "partial"
+verified = 2026-12-04
+
+# The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
+# row's status and tests for this port; the ids stay the owner's.
