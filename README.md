@@ -1,15 +1,10 @@
 # laravel-go-iban
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-iban/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-iban/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: partial](https://img.shields.io/badge/parity-partial%20%C2%B7%20565%20fixtures-yellow?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-go-iban/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-go-iban/actions/workflows/ci.yml) [![status: pre-release](https://img.shields.io/badge/status-pre--release-orange?style=flat)](#status-and-licence) [![docs](https://img.shields.io/badge/docs-guide-blue?style=flat&logo=readthedocs)](docs/index.md) [![PHP parity: partial](https://img.shields.io/badge/parity-partial%20%C2%B7%20257%20fixtures-yellow?style=flat&logo=php)](#php-parity) [![Go 1.27](https://img.shields.io/badge/Go-1.27-blue?style=flat&logo=go)](#compatibility) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue?style=flat)](LICENSE)
 <!-- /kit:badges -->
 
 Go port of [`globalcitizen/php-iban`](https://github.com/globalcitizen/php-iban): IBAN validation, formatting, parsing, national checksums and country registry for Go and Laravel for Go.
-
-The behaviour is specified in [`design/SPEC.md`](design/SPEC.md). The implementation will be tested
-against fixtures that the PHP package generates.
-
-**Status:** specification stage. The implementation has not started; nothing can be installed yet.
 
 ## Quick start
 
@@ -26,14 +21,24 @@ import (
 	"github.com/bowerbird-si/laravel-go-iban"
 )
 
-// The quick start: the README shows this example, and CI runs it.
 func Example() {
-	fmt.Println(iban.Version != "")
-	// Output: true
+	value, err := iban.Parse("IBAN: be68 5390-0754 7034")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(value.Human())
+	fmt.Println(value.Obfuscated())
+	// Output:
+	// BE68 5390 0754 7034
+	// BE** **** **** 7034
 }
 ```
 
-The same code is in [`example_test.go`](example_test.go); CI compiles it, and runs it when it has an `// Output:` line.
+`Parse` accepts blanks, hyphens, lower case and a leading `IBAN:` tag. Use `ParseStrict` when the caller
+must supply uppercase electronic form. Both check the registered country, length, BBAN layout and
+international check digits. Account existence and ownership require independent verification. National
+check digits are an optional, separate check.
 
 ## PHP parity
 
@@ -42,21 +47,36 @@ Follows [globalcitizen/php-iban](https://github.com/globalcitizen/php-iban) v5.0
 
 | Parity level | Abilities | Covered | Diverged | Planned | PHP fixtures | Last verified |
 | --- | --- | --- | --- | --- | --- | --- |
-| partial | 59 | 0 | 0 | 59 | 565 | 2026-12-04 |
+| partial | 59 | 0 | 0 | 59 | 257 | 2026-12-04 |
 
 Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
 
 ## Differences from PHP
 
-None yet. Every deliberate difference is listed here, with its reason.
+- Validation uses SWIFT's registered prefixes and current layouts. Territorial aliases and unregistered
+  prefixes return an unknown-country result. SEPA and membership values follow EPC409-09 v8.0.
+- Strict validation requires uppercase ASCII. International check digits must fall in the canonical
+  `02`–`98` range. The MOD 97 helpers require decimal digits.
+- Paper formatting normalizes first. Obfuscation requires at least six electronic characters. Checksum
+  repair requires at least five.
+- National checksum rules follow their documented algorithms, including canonical Belgian and MOD 97
+  check pairs, the Norwegian remainder rule, and both Slovak weighted checks. Dutch accounts follow
+  the legacy eleven-test by account shape. Accounts issued since July 2020 may fail that test.
+- National checksum operations distinguish unsupported rules from malformed input. Go has one MOD 97
+  implementation and immutable IBAN and country values.
+- Bounded helpers reject raw strings over 1024 bytes. Suggestions use an independently authored
+  confusion table and return `nil` for invalid lengths.
+
+The [specification](design/SPEC.md#7-deliberate-differences-from-php) records the full list and authorities.
+[Named fixture overrides](testdata/go-overrides.json) pin the expected Go results for affected cases.
 
 ## Provenance
 
 This package is an independent implementation of the behaviour of
 [globalcitizen/php-iban](https://github.com/globalcitizen/php-iban), which is licensed under LGPL-3.0-only. It was written from
-public specifications and from the observed behaviour of the PHP package, and contains no code from it.
-The parity fixtures are outputs recorded by running the PHP package.
+a prose specification, public standards and black-box parity fixtures. The Go implementer did not read
+the PHP source, tests or data. The parity fixtures record the public PHP API's output.
 
 ## Installation and configuration
 
@@ -67,11 +87,11 @@ See the [guide](docs/index.md).
 <!-- kit:compatibility -->
 | Module | Framework | Go |
 | --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-iban` | none | 1.27 |
+| `github.com/bowerbird-si/laravel-go-iban` | `go.laravel.com` v0.2.0 | 1.27 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-2 tests · 565 PHP fixtures (counted by `kit readme`)
+23 tests · 257 PHP fixtures · 4 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 ## Contributing

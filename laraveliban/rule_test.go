@@ -1,0 +1,184 @@
+package laraveliban
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/bowerbird-si/laravel-go-iban"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+)
+
+func TestRuleRejectsInvalidInput(t *testing.T) {
+	rule, err := NewRule(Message("Invalid :attribute."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, v := range []any{nil, 123, true, []byte("BE68539007547034"), "bad"} {
+		var failure *validation.Failure
+		err := rule.Validate(context.Background(), validation.Field{Value: v, Present: true})
+		if !errors.As(err, &failure) || failure.Rule != "iban" || failure.Message != "Invalid :attribute." {
+			t.Errorf("rule failure for %T = %v", v, err)
+		}
+	}
+}
+
+func TestRuleRejectsInvalidOptions(t *testing.T) {
+	for _, opt := range []RuleOption{Countries(), Countries("ZZ"), Message(""), nil} {
+		if _, err := NewRule(opt); err == nil {
+			t.Error("rule accepted an invalid option")
+		}
+	}
+}
+
+type ibanForm struct {
+	Account string `json:"account"`
+}
+
+type recordingRule struct {
+	rule   Rule
+	fields []validation.Field
+}
+
+func (r *recordingRule) Validate(ctx context.Context, field validation.Field) error {
+	r.fields = append(r.fields, field)
+	return r.rule.Validate(ctx, field)
+}
+
+func TestLaravelSubmittedValueAndDefault(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		data      map[string]any
+		fallback  string
+		wantCall  bool
+		wantValue any
+	}{
+		{"omitted", map[string]any{}, "", false, nil},
+		{"blank", map[string]any{"account": ""}, "", false, nil},
+		{"null", map[string]any{"account": nil}, "", false, nil},
+		{"blank with default", map[string]any{"account": " "}, "invalid default", true, "invalid default"},
+		{"submitted supersedes default", map[string]any{"account": "input"}, "invalid default", true, "input"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			form := ibanForm{Account: tc.fallback}
+			// Validator.Input expects a target that has already been bound.
+			if submitted, ok := tc.data["account"].(string); ok && strings.TrimSpace(submitted) != "" {
+				form.Account = submitted
+			}
+			record := &recordingRule{}
+			v := validation.Validator{Rules: validation.For(&form, rule.Field(&form.Account, record))}
+			failures, err := v.Validate(context.Background(), validation.Input{
+				Target: &form, Data: tc.data, DefaultsFromTarget: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !tc.wantCall {
+				if len(record.fields) != 0 || len(failures) != 0 {
+					t.Fatalf("blank field reached validation: %v", failures)
+				}
+				return
+			}
+			if len(record.fields) != 1 || record.fields[0].Value != tc.wantValue || !record.fields[0].Present {
+				t.Fatalf("observed fields %+v; wanted one call with %v", record.fields, tc.wantValue)
+			}
+			if len(failures) != 1 {
+				t.Fatalf("wanted one validation failure, got %v", failures)
+			}
+		})
+	}
+}
+
+func TestLaravelBoundIBANAndFormBinding(t *testing.T) {
+	type boundForm struct {
+		Account iban.IBAN `json:"account"`
+	}
+	valid, err := iban.ParseStrict("NL91ABNA0417164300")
+	if err != nil {
+		t.Fatal(err)
+	}
+	filter, err := NewRule(Countries("be", "BE"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	bound := boundForm{Account: valid}
+	failures, err := validation.Validate(context.Background(), &bound, rule.Field(&bound.Account, filter))
+	if err != nil || len(failures) != 1 {
+		t.Fatalf("Dutch bound IBAN passed Belgian filter: %v, %v", failures, err)
+	}
+	bad := []byte(`{"account":"BE68539007547035"}`)
+	if err := json.Unmarshal(bad, &bound); !errors.Is(err, iban.ErrInvalidChecksum) {
+		t.Fatalf("typed field binding error = %v", err)
+	}
+	var form ibanForm
+	if err := json.Unmarshal(bad, &form); err != nil {
+		t.Fatal(err)
+	}
+	failures, err = validation.Validate(context.Background(), &form, rule.Field(&form.Account, rule.Required, filter))
+	if err != nil || len(failures) != 1 {
+		t.Fatalf("string field should fail validation: %v, %v", failures, err)
+	}
+}
+
+func TestViewFormatter(t *testing.T) {
+	var absent *iban.IBAN
+	format := formatView(iban.IBAN.Obfuscated)
+	for _, input := range []any{nil, absent, "", iban.IBAN{}} {
+		if got, err := format(input); got != "" || err != nil {
+			t.Errorf("empty formatting = %q, %v", got, err)
+		}
+	}
+	if got, err := format("be68 5390 0754 7034"); got != "BE** **** **** 7034" || err != nil {
+		t.Errorf("formatting = %q, %v", got, err)
+	}
+	if _, err := format("bad"); err == nil {
+		t.Error("formatter accepted invalid input")
+	}
+}
+
+func TestLaravelJSONNumberIsRejected(t *testing.T) {
+	request := httptest.NewRequest("POST", "/", strings.NewReader(`{"account":42}`))
+	request.Header.Set("Content-Type", "application/json")
+	var form ibanForm
+	record := &recordingRule{}
+	err := web.NewRequest(request).ValidateInto(&form, rule.Field(&form.Account, record))
+	var inputErr *web.InputError
+	if !errors.As(err, &inputErr) || len(record.fields) != 0 {
+		t.Fatalf("number should fail binding before the rule, got %v and %v", err, record.fields)
+	}
+}
+
+func TestRuleFilters(t *testing.T) {
+	type namedString string
+	const nationalMismatch = "BE46000123456700"
+	for _, tc := range []struct {
+		name    string
+		options []RuleOption
+		input   any
+		valid   bool
+	}{
+		{"relaxed", nil, namedString("iban: be68 5390-0754 7034"), true},
+		{"strict", []RuleOption{MachineFormatOnly()}, "be68539007547034", false},
+		{"EU", []RuleOption{EUMemberOnly(), SEPAOnly()}, "BE68539007547034", true},
+		{"default check", nil, nationalMismatch, true},
+		{"national check", []RuleOption{VerifyNationalChecksum()}, nationalMismatch, false},
+		{"required national", []RuleOption{RequireNationalChecksum()}, "BE68539007547034", true},
+		{"intersect", []RuleOption{Countries("BE", "NL"), Countries("NL")}, "BE68539007547034", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			check, err := NewRule(tc.options...)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = check.Validate(context.Background(), validation.Field{Value: tc.input, Present: true})
+			if (err == nil) != tc.valid {
+				t.Errorf("valid = %t, error = %v; want valid = %t", err == nil, err, tc.valid)
+			}
+		})
+	}
+}

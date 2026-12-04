@@ -6,8 +6,15 @@ import (
 	"github.com/bowerbird-si/laravel-go-iban"
 )
 
-// The quick start: the README shows this example, and CI runs it.
 func Example() {
-	fmt.Println(iban.Version != "")
-	// Output: true
+	value, err := iban.Parse("IBAN: be68 5390-0754 7034")
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println(value.Human())
+	fmt.Println(value.Obfuscated())
+	// Output:
+	// BE68 5390 0754 7034
+	// BE** **** **** 7034
 }

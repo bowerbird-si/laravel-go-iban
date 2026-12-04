@@ -1,0 +1,92 @@
+{
+  "checksum-find-empty": {
+    "expected": {
+      "error": "ErrInvalidLength"
+    },
+    "reason": "Checksum generation requires at least five electronic characters."
+  },
+  "checksum-set-empty": {
+    "expected": {
+      "error": "ErrInvalidLength"
+    },
+    "reason": "Checksum generation requires at least five electronic characters."
+  },
+  "checksum-verify-be-00-noncanonical": {
+    "expected": false,
+    "reason": "The check digits must be in the canonical ISO range 02–98."
+  },
+  "checksum-verify-be-01-noncanonical": {
+    "expected": false,
+    "reason": "The check digits must be in the canonical ISO range 02–98."
+  },
+  "checksum-verify-be-99-noncanonical": {
+    "expected": false,
+    "reason": "The check digits must be in the canonical ISO range 02–98."
+  },
+  "format-human-unclean-dashes-php-quirk": {
+    "expected": "BE68 5390",
+    "reason": "Paper formatting normalizes text before grouping."
+  },
+  "format-obfuscated-2-chars-php-defect": {
+    "expected": {
+      "error": "ErrInvalidLength"
+    },
+    "reason": "Obfuscation requires at least six electronic characters."
+  },
+  "format-obfuscated-4-chars-php-defect": {
+    "expected": {
+      "error": "ErrInvalidLength"
+    },
+    "reason": "Obfuscation requires at least six electronic characters."
+  },
+  "mistranscription-too-long-php-sentinel": {
+    "expected": [],
+    "reason": "Out-of-range input produces no suggestions."
+  },
+  "mistranscription-too-short-php-sentinel": {
+    "expected": [],
+    "reason": "Out-of-range input produces no suggestions."
+  },
+  "natcheck-be-rem0-find-php-defect": {
+    "expected": 97,
+    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits."
+  },
+  "natcheck-be-rem0-set-php-defect": {
+    "expected": "BE54000000009797",
+    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits."
+  },
+  "natcheck-be-rem0-verify-php-defect": {
+    "expected": true,
+    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits."
+  },
+  "natcheck-be-single-digit-find-php-defect": {
+    "expected": "05",
+    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits."
+  },
+  "natcheck-be-single-digit-set-php-defect": {
+    "expected": "BE96000000000505",
+    "reason": "The Belgian rule returns 97 for remainder zero and always writes two digits."
+  },
+  "natcheck-find-wrong-length-be": {
+    "expected": {
+      "error": "ErrInvalidLength"
+    },
+    "reason": "National check helpers validate input length."
+  },
+  "verify-be-check-digits-00-noncanonical": {
+    "expected": false,
+    "reason": "The check digits must be in the canonical ISO range 02–98."
+  },
+  "verify-be-check-digits-01-noncanonical": {
+    "expected": false,
+    "reason": "The check digits must be in the canonical ISO range 02–98."
+  },
+  "verify-be-check-digits-99-noncanonical": {
+    "expected": false,
+    "reason": "The check digits must be in the canonical ISO range 02–98."
+  },
+  "verify-be-padded-over-1024-bytes": {
+    "expected": false,
+    "reason": "Validation applies the raw input limit before normalization."
+  }
+}
