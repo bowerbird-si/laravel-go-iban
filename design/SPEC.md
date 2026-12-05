@@ -1080,8 +1080,9 @@ gives every rendering.
 | 2026-12-04 | Spec handover | Shared fixture-owner session | Clarified the validation and error contract and documented how to compare the additional synthetic cases. |
 | 2026-12-04 | Spec handover | Shared fixture owner | Mirrored the Release 103 structural facts, CIN cases and raw national-operation findings. |
 | 2026-12-04 | Implementer | Go implementation session | Implemented from this specification, the reviewed structural facts, and synced black-box fixtures. Did not read the PHP source, tests or data. |
+| 2026-12-05 | Maintainer | Release confirmation | Approved the 89-prefix Release 103 scope, publication of the cited SWIFT-derived structural facts under MIT, and the independently authored visual-confusion table. |
 
-The Release 103 TXT digest awaits the maintainer's browser download.
+The Release 103 TXT digest awaits the maintainer's browser download and does not block v0.1.0.
 
 **For the implementer, once the fixtures confirm them:** the Belgian rule, the Norwegian rule and the
 MOD 97-10 pair computation of `globalcitizen/php-iban` `v5.03b` each fail a case that the public
