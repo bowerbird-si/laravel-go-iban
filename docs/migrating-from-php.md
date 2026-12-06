@@ -1,5 +1,7 @@
 # Migrating from PHP
 
+Map `globalcitizen/php-iban` functions to typed `iban.IBAN` helpers and raw-string functions in Go.
+
 Use `iban.Parse` when you will read, display or store a verified value. The raw-string helpers operate on text, including incomplete input where the operation permits it.
 
 | PHP | Go |

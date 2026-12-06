@@ -1,8 +1,8 @@
 # laravel-go-iban
 
-Go port of [`globalcitizen/php-iban`](https://github.com/globalcitizen/php-iban): IBAN validation, formatting, national checksums and country data for Go and Laravel for Go.
+IBAN validation, formatting, national check digits, and country lookup for Go and Laravel for Go.
 
-The root package `iban` uses the Go standard library and gives you a comparable `iban.IBAN` value. The `laraveliban` package adds a validation rule and template functions for Laravel for Go.
+Go port of [`globalcitizen/php-iban`](https://github.com/globalcitizen/php-iban). The root package `iban` uses the Go standard library and gives you a comparable `iban.IBAN` value. The `laraveliban` package adds a validation rule and template functions for Laravel for Go.
 
 ## Start
 

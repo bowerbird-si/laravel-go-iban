@@ -3,7 +3,7 @@
 
 tagline = "IBAN validation, formatting and national check digits for Go and Laravel for Go."
 lead = "Port of globalcitizen/php-iban v5.03b, written independently and checked against 565 recorded PHP outputs. Parse pasted IBANs into a comparable `iban.IBAN` value, format them for paper or display, verify national check digits, look up the 89 registered countries, and validate form fields with a Laravel for Go rule."
-install = "go get github.com/bowerbird-si/laravel-go-iban@v0.1.0"
+install = "go get github.com/bowerbird-si/laravel-go-iban"
 
 [[feature]]
 title = "Parse what people paste"

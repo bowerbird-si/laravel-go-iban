@@ -1,5 +1,7 @@
 # Laravel for Go
 
+Validate IBAN form fields with `laraveliban.NewRule` and render formatted or masked IBANs in Laravel for Go templates.
+
 Use a string form field so invalid IBANs surface as validation errors. Parse the field after validation
 to obtain an `iban.IBAN`. Use `rule.Required` when the field must be present.
 
