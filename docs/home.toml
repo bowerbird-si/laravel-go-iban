@@ -1,0 +1,57 @@
+# The package's home page on the docs site (read at a pinned commit). The docs overview is
+# docs/index.md. Keep the claims in step with the README; every example here is checked against it.
+
+tagline = "IBAN validation, formatting and national check digits for Go and Laravel for Go."
+lead = "Port of globalcitizen/php-iban v5.03b, written independently and checked against 565 recorded PHP outputs. Parse pasted IBANs into a comparable `iban.IBAN` value, format them for paper or display, verify national check digits, look up the 89 registered countries, and validate form fields with a Laravel for Go rule."
+install = "go get github.com/bowerbird-si/laravel-go-iban@v0.1.0"
+
+[[feature]]
+title = "Parse what people paste"
+text = "`Parse` accepts blanks, hyphens, lower case and a leading `IBAN:` tag, and checks the registered country, length, BBAN layout and international check digits. `ParseStrict` requires uppercase electronic form."
+
+[[feature]]
+title = "One comparable value"
+text = "`iban.IBAN` compares with `==`, prints as electronic, paper or masked text, and implements the text, JSON and SQL interfaces. The zero value is an empty string in JSON and `NULL` in SQL."
+
+[[feature]]
+title = "National check digits"
+text = "`VerifyNationalChecksum` reports valid, invalid or unsupported, separately from the international check. `SetNationalChecksum` repairs both sets of digits where a rule supports calculation."
+
+[[feature]]
+title = "Country registry"
+text = "`LookupCountry` and `Countries` give the registered layout, bank and branch positions, SEPA status and EU membership. Each `iban.IBAN` knows its country."
+
+[[feature]]
+title = "Laravel for Go rule and helpers"
+text = "`laraveliban.NewRule` restricts a form field by country, SEPA or EU membership, strict format and national check digits. `laraveliban.New` registers `ibanHuman`, `ibanObfuscated` and `ibanMachine` template functions."
+
+[[feature]]
+title = "Errors never repeat the account"
+text = "Errors such as `ErrInvalidChecksum` and `ErrUnknownCountry` omit the submitted number, so they are safe to log. Use `errors.Is` to tell failures apart."
+
+[[example]]
+title = "Parse and format"
+text = "A pasted IBAN becomes a validated value with paper and masked forms."
+lang = "go"
+code = '''
+value, err := iban.Parse("IBAN: be68 5390-0754 7034")
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(value.Human())      // BE68 5390 0754 7034
+fmt.Println(value.Obfuscated()) // BE** **** **** 7034
+'''
+
+[[example]]
+title = "Validate a form field"
+text = "Bind the field as a string, require it, and accept only SEPA countries."
+lang = "go"
+code = '''
+check, err := laraveliban.NewRule(laraveliban.SEPAOnly())
+if err != nil {
+	return err
+}
+failures, err := validation.Validate(ctx, &form,
+	rule.Field(&form.Account, rule.Required, check),
+)
+'''
