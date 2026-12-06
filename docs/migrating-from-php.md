@@ -2,6 +2,28 @@
 
 Map `globalcitizen/php-iban` functions to typed `iban.IBAN` helpers and raw-string functions in Go.
 
+## Side-by-side example
+
+PHP (`globalcitizen/php-iban`):
+
+```php
+if (verify_iban($input)) {
+    $machine = iban_to_machine_format($input);
+    $human = iban_to_human_format($input);
+}
+```
+
+Go (`laravel-go-iban`):
+
+```go
+account, err := iban.Parse(input)
+if err == nil {
+	machine := account.Machine()
+	human := account.Human()
+	_, _ = machine, human
+}
+```
+
 Use `iban.Parse` when you will read, display or store a verified value. The raw-string helpers operate on text, including incomplete input where the operation permits it.
 
 | PHP | Go |
@@ -59,3 +81,9 @@ Call `c, ok := iban.LookupCountry(code)` first. The getters on `c` use the follo
 Lengths are integers. Offset ranges include both ends, count from zero within the BBAN and expose a `Valid` flag. The regular-expression strings use Go-compatible syntax with one capture group per layout element.
 
 Example getters, registry effective dates, ccTLD and ISO-code mappings, parent registrars, currency, central-bank details and broader membership classifications are deferred beyond v0.1.0.
+
+## Next steps
+
+- Add form rules and template helpers in [Laravel for Go](laravel.md).
+- Copy tested recipes from the [Cookbook](cookbook.md).
+- Look up sentinel errors and check order in [Troubleshooting](troubleshooting.md).

@@ -88,3 +88,9 @@ It returns `ErrNationalChecksumUnsupported` for countries without a calculation,
 ### A valid IBAN is rejected by the bank
 
 A valid IBAN has a correct format, country, length and check digits. It does not prove that the account exists, belongs to the payee or takes part in a particular payment scheme.
+
+## Next steps
+
+- Review form validation options in [Laravel for Go](laravel.md).
+- Copy tested examples from the [Cookbook](cookbook.md).
+- Compare `php-iban` helpers in [Migrating from PHP](migrating-from-php.md).

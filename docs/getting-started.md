@@ -51,3 +51,9 @@ time.
 
 `IBAN` supports text, JSON and SQL. It encodes as the uppercase electronic form. A zero value encodes as
 an empty JSON string and SQL NULL. Decoders leave an existing value intact on error.
+
+## Next steps
+
+- Validate form fields and format IBANs in templates in [Laravel for Go](laravel.md).
+- Copy tested storage, country-picker, and masking recipes from the [Cookbook](cookbook.md).
+- Look up every sentinel error in [Troubleshooting](troubleshooting.md).
