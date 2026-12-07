@@ -14,7 +14,10 @@ Go port of [`globalcitizen/php-iban`](https://github.com/globalcitizen/php-iban)
 
 | If you want to… | Read |
 | --- | --- |
-| Add the rule and template helpers | [Laravel for Go](laravel.md) |
+| Parse lenient or strict IBANs, format output, extract parts, run MOD 97-10 and suggest typo fixes | [Working with IBANs](ibans.md) |
+| Look up the 89 registered countries, SWIFT patterns, offsets, SEPA scope and EU membership | [Countries](countries.md) |
+| Verify, compute or repair domestic check digits embedded in the BBAN | [National check digits](national-check-digits.md) |
+| Validate form fields and format IBANs in Laravel for Go templates | [Laravel for Go](laravel.md) |
 
 ## Cookbook
 

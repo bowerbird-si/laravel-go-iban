@@ -1,59 +1,105 @@
 # Getting started
 
-Install the module with Go 1.27 or later.
+Install `laravel-go-iban`, parse pasted account numbers into a comparable `iban.IBAN` value, format output and verify national check digits.
+
+## Install
+
+Requires Go 1.27 or later:
 
 ```sh
 go get github.com/bowerbird-si/laravel-go-iban
 ```
 
-The root package is `iban` and uses the Go standard library. The [Laravel for Go adapter](laravel.md)
-lives in `laraveliban`.
+The root package `iban` uses only the Go standard library. The [Laravel for Go adapter](laravel.md) lives in `github.com/bowerbird-si/laravel-go-iban/laraveliban`.
 
 ## Parse and display
 
+`iban.Parse` accepts spaces, hyphens, mixed case and a leading `IBAN:` tag, then validates the country, length, registered BBAN layout and MOD 97-10 international check digits:
+
 ```go
-value, err := iban.Parse("IBAN: be68 5390-0754 7034")
-if err != nil {
-    return err
+package main
+
+import (
+	"fmt"
+	"log"
+
+	"github.com/bowerbird-si/laravel-go-iban"
+)
+
+func main() {
+	account, err := iban.Parse("IBAN: be68 5390-0754 7034")
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(account.Machine())    // BE68539007547034
+	fmt.Println(account.Human())      // BE68 5390 0754 7034
+	fmt.Println(account.Obfuscated()) // BE** **** **** 7034
 }
-fmt.Println(value.Human())      // BE68 5390 0754 7034
-fmt.Println(value.Obfuscated()) // BE** **** **** 7034
 ```
 
-Use `ParseStrict` for uppercase electronic form. `Verify` and `VerifyStrict` report the same checks as a
-boolean. Parsing checks the country, length, registered BBAN layout and MOD 97-10 check digits. Account
-issuance, ownership and status require verification with the bank or a payment service.
+Use `iban.ParseStrict` when input must already be canonical upper-case electronic form. `iban.Verify` and `iban.VerifyStrict` run the same checks and return a `bool`. Parsing verifies structure and check digits only—account issuance, ownership and status require verification with the bank or payment provider.
 
-Use `errors.Is` with `ErrInvalidLength`, `ErrInvalidFormat`, `ErrUnknownCountry`, `ErrInvalidStructure` or
-`ErrInvalidChecksum` to distinguish failures. The errors omit the submitted account number. Use
-`Obfuscated` for display or logs that need an account reference, and treat even the masked value as
-personal data.
+## Distinguish failures safely
 
-The value exposes its country, bank, branch and account components. The account runs to the end of the
-BBAN and may include the national check digits. `LookupCountry("be")` returns the registered layout and
-metadata, and `Countries()` iterates registered prefixes in ascending order.
+Match sentinel errors with `errors.Is`. Error messages never repeat the submitted account number, so they are safe to log:
 
-## National digits and typing mistakes
+```go
+_, err := iban.Parse("BE68 5390 0754 7035")
+if errors.Is(err, iban.ErrInvalidChecksum) {
+	fmt.Println("check digits do not match")
+}
+```
 
-Call `VerifyNationalChecksum` explicitly when you need the domestic check. It distinguishes valid,
-invalid and unsupported rules. Dutch banks may issue accounts that fail the legacy eleven-test.
-`SetNationalChecksum` repairs both sets of check digits where the domestic rule supports calculation.
-Use `SetChecksum` to regenerate the international check digits only.
+The five parse errors are `ErrInvalidLength`, `ErrInvalidFormat`, `ErrUnknownCountry`, `ErrInvalidStructure` and `ErrInvalidChecksum`. Use `Obfuscated()` when logs or screens need a reference, and treat even masked accounts as personal data.
 
-`MistranscriptionSuggestions` returns validated candidates for plausible visual substitutions, such
-as `O` for `0`. Confirm a suggested number with the account holder before using it.
+## Inspect parts and country metadata
 
-Validation, component extraction and suggestions bound raw input at `MaxInputBytes` (1024 bytes).
-`ToMachineFormat`, `ToHumanFormat` and `ChecksumStringReplace` process arbitrary byte strings in linear
-time.
+A parsed `iban.IBAN` exposes its country entry and BBAN components without reparsing:
+
+```go
+account, _ := iban.Parse("BE68539007547034")
+country := account.Country()
+
+fmt.Println(country.Name(), country.SEPA(), country.IsEUMember()) // Belgium true true
+fmt.Println(account.Bank(), account.Account())                    // 539 007547034
+```
+
+`Account()` runs to the end of the BBAN and may include trailing national check digits. Use `iban.LookupCountry("be")` and `iban.Countries()` to inspect all 89 registered countries directly.
+
+## Check national digits and typo suggestions
+
+`iban.Parse` checks only international check digits. Run `VerifyNationalChecksum` explicitly when you need domestic bank checks, and use `MistranscriptionSuggestions` to surface plausible visual typo candidates for user confirmation:
+
+```go
+account, _ := iban.Parse("BE68539007547034")
+fmt.Println(account.VerifyNationalChecksum() == iban.NationalChecksumValid) // true
+
+suggestions := iban.MistranscriptionSuggestions("BE68 539O 0754 7O34")
+fmt.Println(len(suggestions), suggestions[0].Machine()) // 1 BE68539007547034
+```
+
+Dutch accounts use the legacy eleven-test, which some accounts issued since July 2020 fail. Validation, extraction and suggestion helpers cap raw input at `iban.MaxInputBytes` (1024 bytes).
 
 ## Store the electronic form
 
-`IBAN` supports text, JSON and SQL. It encodes as the uppercase electronic form. A zero value encodes as
-an empty JSON string and SQL NULL. Decoders leave an existing value intact on error.
+`iban.IBAN` compares with `==` and implements `encoding.TextMarshaler`, `encoding.TextUnmarshaler`, `json.Marshaler`, `json.Unmarshaler`, `sql.Scanner` and `driver.Valuer`. It encodes as upper-case electronic text, while the zero value encodes as an empty JSON string and SQL `NULL`:
+
+```go
+type Payee struct {
+	Account iban.IBAN `json:"account"`
+}
+
+account, _ := iban.Parse("be68 5390 0754 7034")
+raw, _ := json.Marshal(Payee{Account: account})
+fmt.Println(string(raw)) // {"account":"BE68539007547034"}
+```
+
+Failed decoders leave the target `iban.IBAN` unchanged.
 
 ## Next steps
 
-- Validate form fields and format IBANs in templates in [Laravel for Go](laravel.md).
-- Copy tested storage, country-picker, and masking recipes from the [Cookbook](cookbook.md).
-- Look up every sentinel error in [Troubleshooting](troubleshooting.md).
+- Learn every parsing, formatting, MOD 97-10 and suggestion helper in [Working with IBANs](ibans.md).
+- Explore the 89-country registry in [Countries](countries.md).
+- Review every domestic check algorithm in [National check digits](national-check-digits.md).
+- Add form validation rules and template helpers in [Laravel for Go](laravel.md).
+- Copy tested storage and intake patterns from the [Cookbook](cookbook.md).

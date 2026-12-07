@@ -55,3 +55,16 @@ failures, err := validation.Validate(ctx, &form,
 	rule.Field(&form.Account, rule.Required, check),
 )
 '''
+
+[[example]]
+title = "Verify national digits and country metadata"
+text = "Check domestic bank digits explicitly and read SWIFT layout and SEPA flags from the country entry."
+lang = "go"
+code = '''
+account, err := iban.Parse("BE68 5390 0754 7034")
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(account.VerifyNationalChecksum() == iban.NationalChecksumValid) // true
+fmt.Println(account.Country().Name(), account.Country().SEPA())             // Belgium true
+'''
