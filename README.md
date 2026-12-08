@@ -49,7 +49,7 @@ Follows [globalcitizen/php-iban](https://github.com/globalcitizen/php-iban) v5.0
 | --- | --- | --- | --- | --- | --- | --- |
 | core | 59 | 10 | 38 | 11 | 565 | 2026-12-04 |
 
-Every ability is listed in [`parity.toml`](parity.toml), with the tests that cover it or the reason it differs.
+Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/laravel-go-iban/blob/main/parity.toml), with the tests that cover it or the reason it differs.
 <!-- /kit:parity -->
 
 ## Differences from PHP
