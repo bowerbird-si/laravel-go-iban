@@ -80,7 +80,7 @@ Call `c, ok := iban.LookupCountry(code)` first. The getters on `c` use the follo
 
 Lengths are integers. Offset ranges include both ends, count from zero within the BBAN and expose a `Valid` flag. The regular-expression strings use Go-compatible syntax with one capture group per layout element.
 
-Example getters, registry effective dates, ccTLD and ISO-code mappings, parent registrars, currency, central-bank details and broader membership classifications are deferred beyond v0.1.0.
+Example getters, registry effective dates, ccTLD and ISO-code mappings, parent registrars, currency, central-bank details and broader membership classifications are not implemented.
 
 ## Next steps
 

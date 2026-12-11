@@ -70,7 +70,7 @@ Every ability is listed in [`parity.toml`](https://github.com/bowerbird-si/larav
   confusion table and return `nil` for invalid lengths.
 
 Example getters, registry effective dates, ccTLD and ISO-code mappings, parent registrars, currencies,
-central-bank details and broader membership classifications are deferred beyond v0.1.0.
+central-bank details and broader membership classifications are not implemented.
 
 The [specification](design/SPEC.md#7-deliberate-differences-from-php) records the full list and authorities.
 [Named fixture overrides](testdata/go-overrides.json) pin the expected Go results for affected cases.
@@ -92,7 +92,7 @@ See the [guide](docs/index.md).
 <!-- kit:compatibility -->
 | Module | Framework | Lowest supported | Latest tested | Go |
 | --- | --- | --- | --- | --- |
-| `github.com/bowerbird-si/laravel-go-iban` | `go.laravel.com` v0.2.0 | v0.2.0 | v0.2.0 | 1.27 |
+| `github.com/bowerbird-si/laravel-go-iban` | `go.laravel.com` v0.3.0 | v0.3.0 | v0.3.0 | 1.27 |
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->

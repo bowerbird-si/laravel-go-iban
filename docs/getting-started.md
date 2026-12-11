@@ -10,7 +10,7 @@ Requires Go 1.27 or later:
 go get github.com/bowerbird-si/laravel-go-iban
 ```
 
-The root package `iban` uses only the Go standard library. The [Laravel for Go adapter](laravel.md) lives in `github.com/bowerbird-si/laravel-go-iban/laraveliban`.
+The root package `iban` uses only the Go standard library. The [Laravel for Go adapter](laravel.md) lives in `github.com/bowerbird-si/laravel-go-iban/laraveliban` and requires `go.laravel.com` v0.3.0.
 
 ## Parse and display
 
