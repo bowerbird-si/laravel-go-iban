@@ -2,15 +2,17 @@
 # `kit upgrade` updates [kit]; the rest is yours. Reference: the kit's README.
 
 [kit]
-version = "0.3.19"
-commit = "23086d6ac61598f9590b1d93d0cfd0ee86e18a1d"
+version = "0.3.24"
+commit = "9f341458eac10a9f8cda5a7d7efe4f4950c8a3a0"
 
 [package]
 name = "laravel-go-iban"
 slug = "go-iban"
 language = "go"
 kind = "port"
-description = "Go port of globalcitizen/php-iban: IBAN validation, formatting, parsing, national checksums and country registry for Go and Laravel for Go. Community package, not affiliated with Laravel."
+description = "Independent Go implementation of the behaviour of globalcitizen/php-iban: IBAN validation, formatting, parsing, national checksums and country registry for Go and Laravel for Go. Community package, not affiliated with Laravel."
+# MIT code; English territory display names from Unicode CLDR 49.0.0 under Unicode-3.0 (see NOTICE and LICENSES/Unicode-3.0.txt).
+license = "MIT AND Unicode-3.0"
 status = "alpha"
 laravel = true
 maintenance = "active"          # active | maintenance | unmaintained

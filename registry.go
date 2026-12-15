@@ -2,6 +2,7 @@
 // Structural facts: SWIFT IBAN Registry Release 103. Names: Unicode CLDR 49.0.0 (Unicode-3.0).
 // SEPA: EPC409-09 v8.0. EU membership: European Union official member list.
 // National check-digit offsets: design/SPEC.md. Per-row sources and notices are in design/ and NOTICE.
+
 package iban
 
 var registry = [...]countryRecord{
