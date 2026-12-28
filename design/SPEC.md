@@ -4,7 +4,7 @@
 
 `github.com/bowerbird-si/laravel-go-iban` is an independent, MIT-licensed Go implementation of the
 observable behaviour of `globalcitizen/php-iban` (release `v5.03b`, commit
-`9f4538ec90777770b12844ba2d12b99ff649263d`) for Go and Laravel for Go (`go.laravel.com` `v0.2.x`,
+`9f4538ec90777770b12844ba2d12b99ff649263d`) for Go and Laravel for Go (`go.laravel.com` `v0.7.0`,
 Go 1.27+).
 
 ### Scope
@@ -839,7 +839,7 @@ with the contracts of `SetChecksum` and `SetNationalChecksum`). `Country` is Sec
 - Module `github.com/bowerbird-si/laravel-go-iban`, `go 1.27`.
 - Package `iban` (module root): Go standard library only. No mutable package state; safe for concurrent
   use.
-- Package `laraveliban`: imports `go.laravel.com` `v0.2.x` and `iban`. Because both are in one module,
+- Package `laraveliban`: imports `go.laravel.com` `v0.7.0` and `iban`. Because both are in one module,
   `go.mod` requires the framework, yet a program that imports only `iban` compiles no framework package.
 
 ### 5.2 The `IBAN` value type
@@ -906,7 +906,7 @@ safe to share between requests.
 
 Options combine with AND.
 
-When Laravel for Go calls the rule (v0.2.0, `go.laravel.com/validation`, `validation/validation.go`:
+When Laravel for Go calls the rule (v0.7.0, `go.laravel.com/validation`, `validation/validation.go`:
 `checkOne` and `isBlank`):
 
 - Blankness is tested on the submitted value. An omitted or null field, or text that is blank after
